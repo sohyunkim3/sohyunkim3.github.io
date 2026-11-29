@@ -57,7 +57,7 @@ img, svg { display: block; max-width: 100%; }
 
 .about {
   display: grid;
-  grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
+  grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.9fr);
   grid-template-areas: 'identity diagram' 'bio bio';
   gap: clamp(18px, 2.1vw, 28px) clamp(28px, 3.8vw, 52px);
   padding-block: clamp(24px, 2.5vw, 36px) clamp(32px, 3.5vw, 48px);
@@ -66,8 +66,14 @@ img, svg { display: block; max-width: 100%; }
 .about .tracking-figure { grid-area: diagram; align-self: center; }
 h1 { margin: 0 0 8px; color: var(--ink); font: 400 clamp(2.75rem, 5vw, 4.25rem)/1.06 var(--serif); letter-spacing: -.055em; }
 .intro-heading h1 { font-size: clamp(3rem, 5.25vw, 4.25rem); line-height: 1; margin-bottom: 19px; }
-.profile-identity { display: flex; gap: 12px; align-items: center; }
-.profile-portrait { flex: none; width: clamp(76px, 27%, 92px); height: auto; border-radius: 4px; }
+.profile-identity { display: flex; gap: 14px; align-items: center; }
+.profile-portrait {
+  flex: none;
+  /* Leave room for the four link targets beside the portrait. */
+  width: clamp(84px, calc(100% - 192px), 116px);
+  height: auto;
+  border-radius: 4px;
+}
 .profile-details { min-width: 0; }
 .role { color: var(--accent); font-size: .9375rem; font-weight: 600; line-height: 1.45; }
 .location { margin-top: 3px; color: var(--muted); font: .75rem/1.5 var(--mono); }
@@ -78,8 +84,8 @@ h1 { margin: 0 0 8px; color: var(--ink); font: 400 clamp(2.75rem, 5vw, 4.25rem)/
 .profile-links a { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--accent); border-radius: 50%; }
 .profile-links a:hover { background: var(--soft); text-decoration: none; }
 .profile-links a:focus-visible { outline-offset: 1px; }
+.profile-links img, .profile-links svg { width: 28px; height: 28px; }
 .profile-links img { object-fit: contain; }
-.profile-links svg { width: 22px; height: 22px; }
 .section { padding: 36px 0 44px; border-top: 1px solid var(--line); }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 22px; margin-bottom: 23px; }
 h2 { font-size: 26px; font-weight: 600; letter-spacing: -.6px; line-height: 1.4; }
