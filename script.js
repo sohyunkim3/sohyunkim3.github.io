@@ -36,19 +36,17 @@ function trackContentClick(event) {
 document.addEventListener('click', trackContentClick);
 document.addEventListener('auxclick', trackContentClick);
 
-// Navigation highlighting is optional; all content and links work without JavaScript.
-if ('IntersectionObserver' in window) {
-  const links = [...document.querySelectorAll('.site-header nav a[href^="#"]')];
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      for (const link of links) {
-        if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      }
-    }
-  }, { rootMargin: '-10% 0px -60% 0px', threshold: 0 });
-  document.querySelectorAll('main > section[id]').forEach(section => observer.observe(section));
+// Follow bookmarks from the former single-page site. The Home links still work without JavaScript.
+if (document.querySelector('.home-paths')) {
+  const oldSections = new Map([
+    ['#publications', 'publications.html'],
+    ['#journal-articles', 'publications.html'],
+    ['#conference-papers', 'publications.html'],
+    ['#background', 'about.html']
+  ]);
+  const { hash, search } = window.location;
+  const page = oldSections.get(hash);
+  if (page) window.location.replace(`${page}${search}${hash}`);
 }
 
 // Optional publication and award images share one viewer. Missing or failed
