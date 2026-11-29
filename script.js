@@ -36,6 +36,41 @@ function trackContentClick(event) {
 document.addEventListener('click', trackContentClick);
 document.addEventListener('auxclick', trackContentClick);
 
+function updateNewsBadges() {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const seoulOffsetMs = 9 * 60 * 60 * 1000;
+  const today = Math.floor((Date.now() + seoulOffsetMs) / dayMs);
+
+  for (const entry of document.querySelectorAll('.news-list .news-entry')) {
+    const title = entry.querySelector('.news-title');
+    const value = entry.querySelector('time[datetime]')?.dateTime;
+    if (!title || !value) continue;
+
+    // Month-only entries use the first day of the month for the 30-day window.
+    const isoDate = value.length === 7 ? value + '-01' : value;
+    const date = new Date(isoDate + 'T00:00:00Z');
+    const age = today - date.getTime() / dayMs;
+    const recent = age >= 0 && age < 30 && date.toISOString().slice(0, 10) === isoDate;
+    const badge = title.querySelector('.news-new');
+    if (!recent) {
+      badge?.remove();
+    } else if (!badge) {
+      const label = document.createElement('span');
+      label.className = 'news-new';
+      label.textContent = 'NEW';
+      title.append(label);
+    }
+  }
+}
+
+if (document.querySelector('.news-list')) {
+  updateNewsBadges();
+  window.addEventListener('pageshow', updateNewsBadges);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateNewsBadges();
+  });
+}
+
 // Follow bookmarks from the former single-page site. The Home links still work without JavaScript.
 if (document.querySelector('.home-paths')) {
   const oldSections = new Map([
@@ -151,6 +186,8 @@ function openFigure(event, link, image, title, paper) {
       )) figureViewer.close();
     });
     figureViewer.addEventListener('close', () => {
+      // A different photo may already be open when this queued close event arrives.
+      if (figureViewer.open) return;
       document.body.classList.remove('figure-is-open');
       viewerImage.removeAttribute('src');
       viewerImage.removeAttribute('alt');
@@ -165,15 +202,16 @@ function openFigure(event, link, image, title, paper) {
       delete viewerPaperLink.dataset.paperSlug;
       viewerPaperLink.hidden = true;
       figureViewer.classList.remove('is-publication');
-      lastFigureLink?.focus({ preventScroll: true });
+      if (document.activeElement === document.body) lastFigureLink?.focus({ preventScroll: true });
     });
   }
 
   lastFigureLink = link;
-  viewerTitle.textContent = title;
+  viewerTitle.textContent = title || 'News photo';
+  viewerTitle.hidden = !title;
   viewerImage.src = image.src;
   viewerImage.alt = image.alt;
-  const abstract = paper.matches('.publication') ? paper.querySelector('template.publication-abstract') : null;
+  const abstract = paper?.matches('.publication') ? paper.querySelector('template.publication-abstract') : null;
   const hasAbstract = Boolean(abstract?.content.textContent.trim());
   viewerFullFigureLink.removeAttribute('href');
   viewerFigureCaption.hidden = !hasAbstract;
@@ -242,4 +280,17 @@ for (const paper of document.querySelectorAll('.publication, .award-list li')) {
   }, { once: true });
   link.addEventListener('click', event => openFigure(event, link, image, title, paper));
   image.src = source;
+}
+
+// News photos are visible in the page. Enhance them with the same image viewer.
+if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+  for (const image of document.querySelectorAll('.news-media img')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-label', `Enlarge image: ${image.alt}`);
+    image.replaceWith(button);
+    button.append(image);
+    button.addEventListener('click', event => openFigure(event, button, image));
+  }
 }

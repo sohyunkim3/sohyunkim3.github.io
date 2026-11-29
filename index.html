@@ -31,8 +31,12 @@
   <meta name="twitter:image" content="https://sohyunkim3.github.io/assets/social-preview.png?v=20261107">
   <meta name="twitter:image:alt" content="Sohyun Kim, M.S. Student in Mobility at KAIST. Probabilistic state estimation, nonlinear filtering, brain-inspired spatial state estimation, and Bayesian inference for threat assessment.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=pages-20261129">
-  <script src="script.js?v=pages-20261129" defer></script>
+  <link rel="stylesheet" href="styles.css?v=compact-home">
+  <link rel="stylesheet" href="position-track.css?v=5">
+  <script src="survey-data.js?v=4" defer></script>
+  <script src="survey-scene.js?v=3" defer></script>
+  <script src="position-track.js?v=5" defer></script>
+  <script src="script.js?v=news-copy-20261129" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -49,47 +53,96 @@
     </header>
     <main id="main">
       <section id="about" class="about" aria-labelledby="name">
-        <div class="bio">
-          <div class="intro-heading">
-            <h1 id="name">Sohyun Kim</h1>
-            <p class="role">M.S. Student in Mobility · KAIST</p>
-          </div>
-          <div class="research-intro">
-            <p>My research focuses on <strong>probabilistic state estimation and nonlinear filtering</strong>, with applications to missile guidance and railway vehicle condition monitoring. My current research interests also include brain-inspired computational models for spatial state estimation.</p>
-            <p>I also work on Bayesian inference for threat assessment in manned-unmanned teaming (MUM-T).</p>
-          </div>
-          <div class="profile-links" role="group" aria-label="Academic profiles, email, and CV">
-            <a href="https://scholar.google.co.kr/citations?user=iYaj_OUAAAAJ&amp;hl=en" target="_blank" rel="noopener" aria-label="Google Scholar" title="Google Scholar"><img src="assets/icons/google-scholar.png" alt="" width="21" height="21"></a>
-            <a href="https://orcid.org/0009-0002-3031-8338" target="_blank" rel="noopener" aria-label="ORCID" title="ORCID"><img src="assets/icons/orcid.png" alt="" width="22" height="22"></a>
-            <a href="https://www.linkedin.com/in/sohyun-kim-963a8630b" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="2" fill="#0A66C2"/><path fill="#fff" d="M5.2 9.2h3v9.6h-3zm1.5-4.8a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4M10.2 9.2h2.9v1.3h.1c.4-.8 1.4-1.6 2.8-1.6 3 0 3.6 1.9 3.6 4.4v5.5h-3v-4.9c0-1.2 0-2.6-1.6-2.6s-1.8 1.3-1.8 2.5v5h-3z"/></svg></a>
-            <a href="mailto:sohyunkim@kaist.ac.kr" aria-label="Email Sohyun Kim" title="sohyunkim@kaist.ac.kr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></a>
-            <a class="cv-link" href="assets/cv.pdf" target="_blank" rel="noopener" aria-label="Curriculum vitae (PDF)" title="Curriculum vitae (PDF)">CV <span aria-hidden="true">↗</span></a>
+        <div class="intro-heading">
+          <h1 id="name">Sohyun Kim</h1>
+          <div class="profile-identity">
+            <img class="profile-portrait" src="assets/profile.png" alt="Portrait of Sohyun Kim" width="551" height="709" fetchpriority="high">
+            <div class="profile-details">
+              <p class="role">M.S. Student in Mobility · KAIST</p>
+              <p class="location">Daejeon, Republic of Korea</p>
+              <div class="profile-links" role="group" aria-label="Academic profiles and email">
+                <a href="https://scholar.google.co.kr/citations?user=iYaj_OUAAAAJ&amp;hl=en" target="_blank" rel="noopener" aria-label="Google Scholar" title="Google Scholar"><img src="assets/icons/google-scholar.png" alt="" width="21" height="21"></a>
+                <a href="https://orcid.org/0009-0002-3031-8338" target="_blank" rel="noopener" aria-label="ORCID" title="ORCID"><img src="assets/icons/orcid.png" alt="" width="22" height="22"></a>
+                <a href="https://www.linkedin.com/in/sohyun-kim-963a8630b" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="2" fill="#0A66C2"/><path fill="#fff" d="M5.2 9.2h3v9.6h-3zm1.5-4.8a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4M10.2 9.2h2.9v1.3h.1c.4-.8 1.4-1.6 2.8-1.6 3 0 3.6 1.9 3.6 4.4v5.5h-3v-4.9c0-1.2 0-2.6-1.6-2.6s-1.8 1.3-1.8 2.5v5h-3z"/></svg></a>
+                <a href="mailto:sohyunkim@kaist.ac.kr" aria-label="Email Sohyun Kim" title="sohyunkim@kaist.ac.kr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></a>
+              </div>
+            </div>
           </div>
         </div>
-        <figure class="portrait-block">
-          <img src="assets/profile.png" alt="Portrait of Sohyun Kim" width="551" height="709" fetchpriority="high">
-          <figcaption>Daejeon, Republic of Korea<br><a href="mailto:sohyunkim@kaist.ac.kr">sohyunkim@kaist.ac.kr</a></figcaption>
+        <figure class="tracking-figure" data-start-time="18.4" aria-label="An underwater survey robot estimates its position using seafloor markers">
+          <img class="tracking-plot" src="assets/survey-still.svg?v=4" width="664" height="250" alt="A survey robot above the seafloor. Its camera looks down at a marker. Two trails show its actual and estimated positions, with a 95% uncertainty region around the estimate.">
+          <button class="tracking-play" type="button" aria-label="Play animation" hidden>
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M5 2.5 13 8 5 13.5Z"/>
+            </svg>
+          </button>
+          <ul class="tracking-legend" aria-label="Survey legend">
+            <li class="key-route">Robot path</li>
+            <li class="key-estimate">Estimate</li>
+            <li class="key-fov">Camera FOV</li>
+            <li class="key-region">95% region</li>
+          </ul>
         </figure>
+        <div class="research-intro">
+          <p>My research focuses on <strong>probabilistic state estimation and nonlinear filtering</strong>, with applications to missile guidance and railway vehicle condition monitoring. My current research interests also include brain-inspired computational models for spatial state estimation.</p>
+          <p>I also work on Bayesian inference for threat assessment in manned-unmanned teaming (MUM-T).</p>
+        </div>
       </section>
 
       <section id="news" class="section home-news" aria-labelledby="latest-news-title">
         <div class="section-heading">
           <h2 id="latest-news-title">Latest news</h2>
-          <a class="news-link" href="news.html">All news</a>
         </div>
         <ol class="news-list">
           <li class="news-entry">
             <time class="news-date" datetime="2026-11-27">27 Nov 2026</time>
             <div class="news-content">
-              <h3><a href="defense.html">Master’s thesis defense</a></h3>
-              <p>A few memories from the day, including an instant photo and a handwritten note.</p>
+              <h3 class="news-title">Master’s thesis defense</h3>
+              <p>I presented my master’s thesis at KAIST. Thank you to everyone who offered guidance, feedback, and encouragement along the way.</p>
+            </div>
+            <div class="news-media">
+              <img src="assets/news/defense-polaroid.webp" width="840" height="1120" alt="An instant photo of two people holding a bouquet after my defense" loading="lazy" decoding="async">
+              <img src="assets/news/defense-note.webp" width="1200" height="982" alt="A handwritten good-luck note on a bar of chocolate before the defense" loading="lazy" decoding="async">
             </div>
           </li>
           <li class="news-entry">
             <time class="news-date" datetime="2026-11-26">26 Nov 2026</time>
             <div class="news-content">
-              <h3><a href="publications.html#shaping-filter-ekf">Paper published in <em>Vehicle System Dynamics</em></a></h3>
-              <p>Online estimation of equivalent conicity in railway vehicles.</p>
+              <h3 class="news-title">Paper published in <em>Vehicle System Dynamics</em></h3>
+              <p>Our paper, “Shaping-filter augmented constrained EKF for equivalent conicity estimation of railway vehicles,” was published. I’m grateful to Professor Hyo-Sang Shin for his guidance.</p>
+              <p class="authors">Sohyun Kim, Geunwoo Lee, and Hyo-Sang Shin</p>
+              <a class="news-link" href="https://doi.org/10.1080/00423114.2026.2768431" target="_blank" rel="noopener">Read the paper <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="news-media">
+              <img src="assets/news/vsd-publication.png" width="1164" height="458" alt="Vehicle System Dynamics article page showing the railway paper’s title, authors, and online publication date" loading="lazy" decoding="async">
+            </div>
+          </li>
+          <li class="news-entry">
+            <time class="news-date" datetime="2026-09">Sep 2026</time>
+            <div class="news-content">
+              <h3 class="news-title">Departmental Counseling Assistant</h3>
+              <p>I became a Counseling Assistant (CA) at KAIST’s Cho Chun Shik Graduate School of Mobility for the fall semester. Fellow students can come to me with questions about graduate life, coursework, and career plans.</p>
+            </div>
+          </li>
+          <li class="news-entry">
+            <time class="news-date" datetime="2026-08-31">31 Aug 2026</time>
+            <div class="news-content">
+              <h3 class="news-title">Master’s Excellence Scholarship</h3>
+              <p>I received the Master’s Excellence Scholarship (Science and Engineering) from Korea’s Ministry of Science and ICT.</p>
+            </div>
+            <div class="news-media">
+              <img src="awards/masters-excellence-scholarship/certificate.jpg" width="1200" height="1600" alt="My scholarship certificate from Korea’s Ministry of Science and ICT, dated 31 August 2026" loading="lazy" decoding="async">
+            </div>
+          </li>
+          <li class="news-entry">
+            <time class="news-date" datetime="2025-02-18">18 Feb 2025</time>
+            <div class="news-content">
+              <h3 class="news-title">Graduation from Chung-Ang University</h3>
+              <p>I graduated from Chung-Ang University with a B.S. in Mechanical Engineering. I’m grateful I had <span lang="ko">영찬</span>, <span lang="ko">재모</span>, and my friends from the club by my side.</p>
+            </div>
+            <div class="news-media">
+              <img src="assets/news/graduation-group.webp" width="931" height="1430" alt="Graduates holding their diplomas and bouquets with friends on the stairs" loading="lazy" decoding="async">
+              <img src="assets/news/graduation-caps.webp" width="841" height="1800" alt="Three graduates tossing their caps outside at Chung-Ang University" loading="lazy" decoding="async">
             </div>
           </li>
         </ol>
