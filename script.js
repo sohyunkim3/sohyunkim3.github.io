@@ -63,14 +63,6 @@ function updateNewsBadges() {
   }
 }
 
-if (document.querySelector('.news-list')) {
-  updateNewsBadges();
-  window.addEventListener('pageshow', updateNewsBadges);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) updateNewsBadges();
-  });
-}
-
 // Follow bookmarks from the former single-page site. The Home links still work without JavaScript.
 if (document.querySelector('.home-paths')) {
   const oldSections = new Map([
@@ -282,9 +274,9 @@ for (const paper of document.querySelectorAll('.publication, .award-list li')) {
   image.src = source;
 }
 
-// News photos are visible in the page. Enhance them with the same image viewer.
-if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
-  for (const image of document.querySelectorAll('.news-media img')) {
+function enableNewsPhotos(list) {
+  if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
+  for (const image of list.querySelectorAll('.news-media > img')) {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-haspopup', 'dialog');
@@ -293,4 +285,94 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
     button.append(image);
     button.addEventListener('click', event => openFigure(event, button, image));
   }
+}
+
+const newsArchiveSelector = 'ol.news-list[data-news-source]';
+const newsPreviewMessage = 'home-news-preview';
+
+function latestNewsEntries(archive) {
+  return Array.from(archive.querySelectorAll(':scope > li.news-entry')).slice(0, 4);
+}
+
+// Local HTML files may have opaque origins. Let the archive read its own
+// markup, and accept a reply only from the particular frame we created.
+function readLocalNews() {
+  return new Promise((resolve, reject) => {
+    const frame = document.createElement('iframe');
+    frame.hidden = true;
+    frame.title = 'Local news source';
+    // A sandbox without its file origin cannot load the archive's sibling
+    // script.js in Chromium. Keep navigation, popups and form submission off.
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    frame.src = 'news.html#' + newsPreviewMessage;
+
+    function cleanUp() {
+      clearTimeout(timeout);
+      window.removeEventListener('message', receive);
+      frame.remove();
+    }
+    function receive(event) {
+      if (event.source !== frame.contentWindow || !['null', 'file://'].includes(event.origin)) return;
+      if (event.data?.type !== newsPreviewMessage || typeof event.data.html !== 'string') return;
+      cleanUp();
+      resolve(event.data.html);
+    }
+    const timeout = setTimeout(() => {
+      cleanUp();
+      reject(new Error('Local news unavailable'));
+    }, 5000);
+    window.addEventListener('message', receive);
+    document.body.append(frame);
+  });
+}
+
+async function showLatestNews(preview) {
+  try {
+    let markup;
+    if (location.protocol === 'file:') {
+      markup = await readLocalNews();
+    } else {
+      const response = await fetch('news.html', { mode: 'same-origin' });
+      if (!response.ok) return;
+      markup = await response.text();
+    }
+    // Parsing inside a template prevents offscreen archive images from loading.
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    const archive = template.content.querySelector(newsArchiveSelector);
+    if (!archive) return;
+    const entries = latestNewsEntries(archive);
+    for (const entry of entries) {
+      const title = entry.querySelector('h2.news-title');
+      if (!title) continue;
+      const heading = document.createElement('h3');
+      heading.className = title.className;
+      heading.append(...title.childNodes);
+      title.replaceWith(heading);
+    }
+    preview.replaceChildren(...entries);
+    enableNewsPhotos(preview);
+    updateNewsBadges();
+    preview.hidden = entries.length === 0;
+  } catch {
+    // The permanent All news link also works without this preview.
+  }
+}
+
+const archiveNews = document.querySelector(newsArchiveSelector);
+const previewNews = document.querySelector('ol.news-list[data-news-preview]');
+if (archiveNews && location.protocol === 'file:' && window !== parent && location.hash === '#' + newsPreviewMessage) {
+  const latest = archiveNews.cloneNode(false);
+  latest.append(...latestNewsEntries(archiveNews).map(entry => entry.cloneNode(true)));
+  parent.postMessage({ type: newsPreviewMessage, html: latest.outerHTML }, '*');
+} else if (archiveNews || previewNews) {
+  if (archiveNews) {
+    enableNewsPhotos(archiveNews);
+    updateNewsBadges();
+  }
+  if (previewNews) showLatestNews(previewNews);
+  window.addEventListener('pageshow', updateNewsBadges);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateNewsBadges();
+  });
 }

@@ -41,7 +41,7 @@ awards/
 
 ## Content
 
-Edit each page's content and image references in its HTML file. Keep the latest news entries in `index.html` in sync with the full list in `news.html`.
+Edit news entries in `news.html` in reverse chronological order. Home displays the first four automatically. Place news photos in `assets/news/`.
 
 The Home animation uses `position-track.css`, `position-track.js`, `survey-data.js`, and `survey-scene.js`. Its static preview is `assets/survey-still.svg`.
 

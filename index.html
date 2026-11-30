@@ -36,7 +36,7 @@
   <script src="survey-data.js?v=4" defer></script>
   <script src="survey-scene.js?v=3" defer></script>
   <script src="position-track.js?v=5" defer></script>
-  <script src="script.js?v=news-copy-20261129" defer></script>
+  <script src="script.js?v=shared-news" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -92,70 +92,9 @@
       <section id="news" class="section home-news" aria-labelledby="latest-news-title">
         <div class="section-heading">
           <h2 id="latest-news-title">Latest news</h2>
+          <a class="news-link" href="news.html">All news <span aria-hidden="true">→</span></a>
         </div>
-        <ol class="news-list">
-          <li class="news-entry">
-            <time class="news-date" datetime="2026-11-27">27 Nov 2026</time>
-            <div class="news-content">
-              <h3 class="news-title">Master’s thesis defense</h3>
-              <p>I presented my master’s thesis at KAIST. Thank you to everyone who offered guidance, feedback, and encouragement along the way.</p>
-            </div>
-            <div class="news-media">
-              <img src="assets/news/defense-polaroid.webp" width="840" height="1120" alt="An instant photo of two people holding a bouquet after my defense" loading="lazy" decoding="async">
-              <img src="assets/news/defense-note.webp" width="1200" height="982" alt="A handwritten good-luck note on a bar of chocolate before the defense" loading="lazy" decoding="async">
-            </div>
-          </li>
-          <li class="news-entry">
-            <time class="news-date" datetime="2026-11-26">26 Nov 2026</time>
-            <div class="news-content">
-              <h3 class="news-title">Paper published in <em>Vehicle System Dynamics</em></h3>
-              <p>Our paper, “Shaping-filter augmented constrained EKF for equivalent conicity estimation of railway vehicles,” was published in <em>Vehicle System Dynamics</em>. I’m grateful to Professor Hyo-Sang Shin for his guidance.</p>
-              <p class="authors">Sohyun Kim, Geunwoo Lee, and Hyo-Sang Shin</p>
-              <a class="news-link" href="https://doi.org/10.1080/00423114.2026.2768431" target="_blank" rel="noopener">Read the paper <span aria-hidden="true">↗</span></a>
-            </div>
-            <div class="news-media">
-              <img src="assets/news/vsd-publication.png" width="1164" height="458" alt="Vehicle System Dynamics article page showing the railway paper’s title, authors, and online publication date" loading="lazy" decoding="async">
-            </div>
-          </li>
-          <li class="news-entry">
-            <time class="news-date" datetime="2026-09">Sep 2026</time>
-            <div class="news-content">
-              <h3 class="news-title">Departmental Counseling Assistant</h3>
-              <p>I became a Counseling Assistant (CA) at KAIST’s Cho Chun Shik Graduate School of Mobility for the fall semester. If you have any questions about our department, feel free to reach out.</p>
-            </div>
-          </li>
-          <li class="news-entry">
-            <time class="news-date" datetime="2026-08-31">31 Aug 2026</time>
-            <div class="news-content">
-              <h3 class="news-title">Master’s Excellence Scholarship</h3>
-              <p>I received the Master’s Excellence Scholarship (Science and Engineering) from Korea’s Ministry of Science and ICT.</p>
-            </div>
-            <div class="news-media">
-              <img src="awards/masters-excellence-scholarship/certificate.jpg" width="1200" height="1600" alt="My scholarship certificate from Korea’s Ministry of Science and ICT, dated 31 August 2026" loading="lazy" decoding="async">
-            </div>
-          </li>
-          <li class="news-entry">
-            <p class="news-date"><time datetime="2026-08-23">23</time>–<time datetime="2026-08-28">28 Aug 2026</time></p>
-            <div class="news-content">
-              <h3 class="news-title">IFAC World Congress 2026</h3>
-              <p>I presented our paper, “Coordinated Multi-Class SVM Training via ADMM,” at the 23rd IFAC World Congress in Busan, Republic of Korea.</p>
-            </div>
-            <div class="news-media">
-              <img src="assets/news/ifac-world-congress-2026.jpg" width="1680" height="1149" alt="Sohyun Kim at the 23rd IFAC World Congress in Busan" loading="lazy" decoding="async">
-            </div>
-          </li>
-          <li class="news-entry">
-            <time class="news-date" datetime="2025-02-18">18 Feb 2025</time>
-            <div class="news-content">
-              <h3 class="news-title">Graduation from Chung-Ang University</h3>
-              <p>I graduated from Chung-Ang University with a B.S. in Mechanical Engineering. I’m grateful I had <span lang="ko">영찬</span>, <span lang="ko">재모</span>, and my friends from the club by my side.</p>
-            </div>
-            <div class="news-media">
-              <img src="assets/news/graduation-group.webp" width="931" height="1430" alt="Graduates holding their diplomas and bouquets with friends on the stairs" loading="lazy" decoding="async">
-              <img src="assets/news/graduation-caps.webp" width="841" height="1800" alt="Three graduates tossing their caps outside at Chung-Ang University" loading="lazy" decoding="async">
-            </div>
-          </li>
-        </ol>
+        <ol class="news-list" data-news-preview hidden></ol>
       </section>
 
       <div class="home-paths">
