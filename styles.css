@@ -58,7 +58,7 @@ img, svg { display: block; max-width: 100%; }
 .about {
   display: grid;
   grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.9fr);
-  grid-template-areas: 'identity diagram' 'bio bio';
+  grid-template-areas: 'identity diagram' 'overview overview';
   gap: clamp(18px, 2.1vw, 28px) clamp(28px, 3.8vw, 52px);
   padding-block: clamp(24px, 2.5vw, 36px) clamp(32px, 3.5vw, 48px);
 }
@@ -77,6 +77,17 @@ h1 { margin: 0 0 8px; color: var(--ink); font: 400 clamp(2.75rem, 5vw, 4.25rem)/
 .profile-details { min-width: 0; }
 .role { color: var(--accent); font-size: .9375rem; font-weight: 600; line-height: 1.45; }
 .location { margin-top: 3px; color: var(--muted); font: .75rem/1.5 var(--mono); }
+.research-overview {
+  grid-area: overview;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: 'bio error';
+  gap: clamp(28px, 3.8vw, 52px);
+}
+.research-overview:has(> .tracking-error[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'bio';
+}
 .research-intro { grid-area: bio; max-width: 76ch; color: var(--body); font-size: 1rem; line-height: 1.75; }
 .research-intro p { text-wrap: pretty; }
 .research-intro p + p { margin-top: 10px; }
@@ -215,7 +226,8 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 footer a { color: var(--muted); }
 footer span { padding: 0 5px; color: #bac1c5; }
 @media (max-width: 900px) {
-  .about { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'identity' 'diagram' 'bio'; gap: 18px; padding-block: 23px 30px; }
+  .about { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'identity' 'diagram' 'overview'; gap: 18px; padding-block: 23px 30px; }
+  .research-overview { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'error' 'bio'; gap: 18px; }
 }
 @media (max-width: 760px) {
   .page { width: calc(100% - 40px); }

@@ -189,7 +189,7 @@
     const variance = interpolate(previous.variance, next.priorVariance, fraction);
     // Chi-squared 95th percentile with three degrees of freedom.
     const radii = variance.map(v => Math.sqrt(7.81472790325 * v));
-    return {estimate: offset(truth, error), radii};
+    return {estimate: offset(truth, error), radii, variance};
   }
 
   const routeTimes = Array.from({length: duration * 2 + 1}, (_, i) => i / 2);
@@ -226,7 +226,7 @@
   function sample(seconds = 0) {
     const time = Math.min(duration, Math.max(0, seconds));
     const {truth, heading} = pose(time);
-    const {estimate, radii} = navigationAt(time, truth);
+    const {estimate, radii, variance} = navigationAt(time, truth);
     const visible = visibleMarkers(truth, heading);
     const recent = fixes.findLast(f => f.time <= time && visible.includes(f.marker));
     const fix = recent ? recent.marker : -1;
@@ -239,7 +239,7 @@
     const estimateTrail = estimateTrailPoints.slice(0, trailLength);
     if (estimateTimes[trailLength - 1] !== time) estimateTrail.push(estimate);
 
-    return {time, truth, estimate, radii, heading, landmarks, truthTrail, estimateTrail, visible, fix, fixAge};
+    return {time, truth, estimate, radii, variance, heading, landmarks, truthTrail, estimateTrail, visible, fix, fixAge};
   }
 
   window.surveyData = {duration, landmarks, floor, fixTimes, sample};

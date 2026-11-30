@@ -51,6 +51,63 @@
   transform: rotate(-18deg);
 }
 
+.tracking-error {
+  grid-area: error;
+  justify-self: center;
+  align-self: start;
+  width: min(100%, 29.5rem);
+  color: var(--body);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.tracking-error-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.tracking-error-title { font-weight: 600; color: var(--ink); }
+.tracking-error-key { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tracking-error-key::before {
+  content: '';
+  width: 14px;
+  height: 7px;
+  border: 1px solid #9abebb;
+  background: #e3efed;
+}
+
+.tracking-error-chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 7px;
+}
+
+.tracking-error-scale,
+.tracking-error-time {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--muted);
+  font-size: .6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tracking-error-scale { flex-direction: column; align-items: flex-end; }
+.tracking-error-time { grid-column: 2; }
+.tracking-error-plot { width: 100%; height: clamp(62px, 6vw, 74px); }
+.tracking-error-plot > * { vector-effect: non-scaling-stroke; stroke-width: 1px; }
+.tracking-error-grid { fill: none; stroke: #e3e9e7; }
+.tracking-error-band { fill: #e3efed; stroke: #9abebb; }
+.tracking-error-zero { fill: none; stroke: #9faeaa; stroke-dasharray: 3 3; }
+.tracking-error-plot .tracking-error-line { fill: none; stroke: #1b626b; stroke-width: 1.45px; }
+.tracking-error-cursor { stroke: #8a6c42; }
+.tracking-error-plot .tracking-error-point { stroke: #1b626b; stroke-width: 4px; stroke-linecap: round; }
+
 .tracking-play {
   position: absolute;
   inset-block-start: 0;
