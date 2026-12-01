@@ -3,7 +3,7 @@
 function sendSiteEvent(name, parameters = {}) {
   if (window.location.hostname !== 'sohyunkim3.github.io' || typeof window.gtag !== 'function') return;
   try {
-    window.gtag('event', name, { send_to: 'G-3KG1H16RN8', ...parameters });
+    window.gtag('event', `site_${name}`, { send_to: 'G-3KG1H16RN8', ...parameters });
   } catch {
     // Analytics must never interrupt navigation or the figure viewer.
   }
@@ -16,6 +16,12 @@ function trackContentClick(event) {
   const target = event.target instanceof Element ? event.target : event.target?.parentElement;
   const link = target?.closest('a[href]');
   if (!link) return;
+
+  const profileEvent = link.dataset.profileEvent;
+  if (profileEvent) {
+    sendSiteEvent(profileEvent);
+    return;
+  }
 
   if (link.origin === window.location.origin && link.pathname === '/assets/cv.pdf') {
     sendSiteEvent('cv_open');

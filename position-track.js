@@ -14,6 +14,7 @@
   svg.setAttribute('aria-label', 'An underwater robot surveys a mapped seafloor. The two trails show its actual and estimated paths. As long as its camera can see seafloor markers, new observations update the position estimate and its uncertainty.');
   const drawScene = window.createSurveyScene(svg);
   const { duration } = data;
+  const playbackRate = 2;
 
   function prepareErrorPlot(chart) {
     if (!chart || !data.sample(0).variance) return;
@@ -45,12 +46,14 @@
     chart.querySelector('.tracking-error-band').setAttribute('d', 'M' + upper.concat(lower).join('L') + 'Z');
     chart.querySelector('.tracking-error-upper').textContent = '+' + limit + ' m';
     chart.querySelector('.tracking-error-lower').textContent = '−' + limit + ' m';
+    const reveal = plot.querySelector('.tracking-error-reveal');
     const cursor = chart.querySelector('.tracking-error-cursor');
     const marker = chart.querySelector('.tracking-error-point');
     chart.hidden = false;
     return state => {
       const px = x(state.time);
       const py = y(signedError(state));
+      reveal?.setAttribute('width', px);
       cursor.setAttribute('x1', px);
       cursor.setAttribute('x2', px);
       marker.setAttribute('x1', px);
@@ -82,7 +85,7 @@
     if (lastTick === null) lastTick = now;
     const elapsed = now - lastTick;
     if (elapsed >= 1000 / 30) {
-      time = (time + elapsed / 1000) % duration;
+      time = (time + playbackRate * elapsed / 1000) % duration;
       lastTick = now;
       render(time);
     }
