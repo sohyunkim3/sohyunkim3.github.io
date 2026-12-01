@@ -129,6 +129,107 @@
 .tracking-play:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .tracking-play[hidden] { display: none; }
 
+.survey-preview { position: relative; }
+.pilot-launch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.pilot-launch > span {
+  position: absolute;
+  top: 0;
+  right: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-inline: 5px;
+  font-size: .76rem;
+  font-weight: 600;
+  text-shadow: 0 0 4px white;
+}
+.pilot-launch:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.pilot-launch[hidden] { display: none; }
+.pilot-launch:focus-visible, #survey-pilot button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#survey-pilot {
+  width: min(66rem, calc(100% - 32px));
+  max-width: 100%;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 20px 80px #0e26343b;
+}
+#survey-pilot::backdrop { background: #162d34a8; }
+body:has(#survey-pilot[open]) { overflow: hidden; }
+.pilot-header, .pilot-scene-meta, .pilot-instruments {
+  padding-inline: clamp(14px, 2.6vw, 32px);
+}
+.pilot-header, .pilot-actions, .pilot-scene-meta, .pilot-pads, .pilot-pad {
+  display: flex;
+  align-items: center;
+}
+.pilot-header { justify-content: space-between; gap: 12px; padding-block: 10px; }
+.pilot-header h2 { margin: 0; font: 400 clamp(1.45rem, 3vw, 2rem)/1.1 var(--serif); }
+.pilot-actions { gap: 9px; }
+.pilot-reset { min-height: 44px; padding-inline: 8px; border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; font-size: .85rem; }
+.pilot-reset:hover { text-decoration: underline; }
+.pilot-scene { display: block; width: 100%; height: clamp(230px, 48dvh, 455px); background: #f0f7f5; }
+.pilot-scene-meta { justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; padding-block: 9px; border-bottom: 1px solid var(--line); }
+.pilot-scene-meta .tracking-legend { margin: 0; justify-content: flex-start; }
+.pilot-status { color: var(--accent); font: .73rem/1.5 var(--mono); }
+.pilot-instruments { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: clamp(18px, 5vw, 75px); padding-block: 16px; }
+.pilot-pads { gap: 20px; }
+.pilot-pad { gap: 4px; }
+.pilot-pad button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #b9cdca;
+  border-radius: 6px;
+  padding: 0;
+  color: var(--accent);
+  background: #f5f9f7;
+  font: 23px/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pilot-pad button.is-held { background: var(--accent); color: white; }
+.pilot-controls p { margin: 7px 0 0; color: var(--muted); font-size: .75rem; }
+.pilot-chart { min-width: 0; font-size: .75rem; line-height: 1.4; }
+@media (max-width: 640px) {
+  #survey-pilot { width: calc(100% - 12px); max-height: calc(100dvh - 12px); }
+  .pilot-header { padding-block: 5px; }
+  .pilot-scene { height: clamp(170px, 34dvh, 300px); }
+  .pilot-instruments { grid-template-columns: 1fr; gap: 12px; padding-block: 12px; }
+  .pilot-pads { justify-content: space-between; }
+  .pilot-controls p { text-align: center; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #survey-pilot { width: calc(100% - 12px); max-height: calc(100dvh - 8px); }
+  .pilot-header { padding-block: 0; }
+  .pilot-scene { height: 43dvh; }
+  .pilot-instruments { grid-template-columns: max-content minmax(0, 1fr); padding-block: 5px; }
+  .pilot-chart .tracking-error-plot { height: 44px; }
+}
+
 @media (max-width: 480px) {
   .tracking-legend { column-gap: 9px; }
   .tracking-legend li { gap: 4px; }
@@ -137,5 +238,5 @@
   .tracking-legend { display: grid; grid-template-columns: auto auto; column-gap: 20px; }
 }
 @media print {
-  .tracking-play { display: none; }
+  .tracking-play, .pilot-launch, #survey-pilot { display: none; }
 }

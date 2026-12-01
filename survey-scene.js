@@ -33,10 +33,11 @@
     return [x, y, floor(x, y)];
   }
 
-  function drawBed(parent) {
+  function drawBed(parent, pilot) {
     // Include the complete camera footprints at both ends of the run.
-    const xMin = -1.65, xMax = 32.8, yMin = -6.5, yMax = 6.5;
-    const nx = 64, ny = 28;
+    const [xMin, xMax, yMin, yMax, nx, ny] = pilot
+      ? [0, 60, -14, 14, 90, 42]
+      : [-1.65, 32.8, -6.5, 6.5, 64, 28];
     const points = Array.from({ length: nx + 1 }, (_, i) =>
       Array.from({ length: ny + 1 }, (_, j) => ground(xMin + i * (xMax - xMin) / nx, yMin + j * (yMax - yMin) / ny))
     );
@@ -180,12 +181,13 @@
     };
   }
 
-  function uncertaintySurface(position, radii) {
+  function uncertaintySurface(position, radii, crossXY = 0) {
     const [cx,cy] = project(position);
     const [rx,ry,rz] = radii;
-    const xx = (horizontalX*rx)**2 + (horizontalY*ry)**2;
-    const yy = (verticalX*rx)**2 + (verticalY*ry)**2 + (verticalZ*rz)**2;
-    const xy = horizontalX*verticalX*rx*rx + horizontalY*verticalY*ry*ry;
+    const xx = (horizontalX*rx)**2 + (horizontalY*ry)**2 + 2*horizontalX*horizontalY*crossXY;
+    const yy = (verticalX*rx)**2 + (verticalY*ry)**2 + (verticalZ*rz)**2 + 2*verticalX*verticalY*crossXY;
+    const xy = horizontalX*verticalX*rx*rx + horizontalY*verticalY*ry*ry
+      + (horizontalX*verticalY + horizontalY*verticalX)*crossXY;
     const delta = Math.hypot(xx-yy, 2*xy);
     const a = Math.sqrt((xx+yy+delta)/2), b = Math.sqrt(Math.max(0,(xx+yy-delta)/2));
     const angle = .5 * Math.atan2(2*xy,xx-yy) * 180 / Math.PI;
@@ -208,12 +210,30 @@
     return lines.join("");
   }
 
-  window.createSurveyScene = svg => {
+  // Use the same vertical scale at every screen width. A narrow screen shows
+  // a smaller neighbourhood around the robot without shrinking the vehicle.
+  function followVehicle(svg) {
+    const width = 1040, height = 220;
+    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    let camera, previousTime;
+    return ({ truth: [x, y, z], time }) => {
+      const target = project([x, y, .42*z + .58*floor(x, y)]);
+      if (!camera || time < previousTime) camera = target;
+      const blend = 1 - Math.exp(-5 * Math.max(0, time - (previousTime ?? time)));
+      camera[0] += blend * (target[0] - camera[0]);
+      camera[1] += blend * (target[1] - camera[1]);
+      svg.setAttribute("viewBox", [camera[0] - width/2, camera[1] - height/2, width, height].join(" "));
+      previousTime = time;
+    };
+  }
+
+  window.createSurveyScene = (svg, { pilot = false } = {}) => {
     svg.replaceChildren();
     svg.setAttribute("xmlns", ns);
     svg.setAttribute("viewBox", "0 0 664 250");
     const art = element(svg, "g", { "stroke-linejoin": "round", "stroke-linecap": "round" });
-    drawBed(art);
+    drawBed(art, pilot);
+    const follow = pilot ? followVehicle(svg) : null;
     const baseFoot = element(art, "path", { fill: "#438f90", "fill-opacity": ".18", stroke: "#45898a", "stroke-width": "1.35" });
     const markers = element(art, "g");
     let landmarkKey = "", markerEls = [];
@@ -223,10 +243,12 @@
     const truthTrail = element(art, "path", { fill: "none", stroke: "#af823c", "stroke-width": "2.2" });
     const estimateTrail = element(art, "path", { fill: "none", stroke: "#256f76", "stroke-width": "2.1", "stroke-dasharray": "4.6 3.4" });
     const envelope = element(art, "ellipse", { fill: "#76b6bd", "fill-opacity": ".17", stroke: "#43858e", "stroke-width": "1.1" });
-    const wire = element(art, "path", { fill: "none", stroke: "#498b94", "stroke-width": "1", "stroke-opacity": ".95" });
+    const wire = pilot ? null : element(art, "path", { fill: "none", stroke: "#498b94", "stroke-width": "1", "stroke-opacity": ".95" });
     const pos = element(art, "circle", { r: "2.2", fill: "#276c75", stroke: "#fff", "stroke-width": ".7" });
     const vehicle = buildVehicle(element(art, "g"));
+    const bow = pilot ? element(art, "path", { fill: "#ad7723", stroke: "#ffecaf", "stroke-width": ".8" }) : null;
     return state => {
+      if (follow) follow(state);
       const key = state.landmarks.join("|");
       if (landmarkKey !== key) {
         markers.replaceChildren();
@@ -248,12 +270,19 @@
       fixRay.setAttribute("opacity", fixOpacity);
       truthTrail.setAttribute("d", path(state.truthTrail));
       estimateTrail.setAttribute("d", path(state.estimateTrail));
-      for (const [attr, value] of Object.entries(uncertaintySurface(state.estimate, state.radii))) envelope.setAttribute(attr, value);
-      wire.setAttribute("d", uncertaintyRings(state.estimate, state.radii));
+      // In pilot mode depth is known, and the 95% ellipse includes the XY
+      // correlation from the navigation filter (chi-squared, two dimensions).
+      const crossXY = pilot ? 5.991464547 * state.covariance[0][1] : 0;
+      for (const [attr, value] of Object.entries(uncertaintySurface(state.estimate, state.radii, crossXY))) envelope.setAttribute(attr, value);
+      if (wire) wire.setAttribute("d", uncertaintyRings(state.estimate, state.radii));
       const [u,v] = project(state.estimate);
       pos.setAttribute("cx", u);
       pos.setAttribute("cy", v);
       vehicle(state.truth, state.heading);
+      if (bow) {
+        const nose = [[.95,-.21], [1.64,0], [.95,.21]].map(([f,s]) => bodyPoint(state.truth, state.heading, f, s, .19));
+        bow.setAttribute("d", path(nose, true));
+      }
     };
   };
 })();

@@ -5,6 +5,7 @@
 
   const still = figure.querySelector('img.tracking-plot');
   const play = figure.querySelector('.tracking-play');
+  const pilot = document.getElementById('survey-pilot');
   const playIcon = play.querySelector('path');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -95,7 +96,7 @@
   function syncPlayback() {
     cancelAnimationFrame(frameId);
     lastTick = null;
-    if (playing && inView && !document.hidden) frameId = requestAnimationFrame(tick);
+    if (playing && inView && !document.hidden && !pilot?.open) frameId = requestAnimationFrame(tick);
     refreshButton();
   }
 
@@ -107,6 +108,7 @@
     syncPlayback();
   });
   document.addEventListener('visibilitychange', syncPlayback);
+  if (pilot) new MutationObserver(syncPlayback).observe(pilot, { attributes: true, attributeFilter: ['open'] });
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) playing = false;
     syncPlayback();
