@@ -69,8 +69,8 @@ function updateNewsBadges() {
   }
 }
 
-// Follow bookmarks from the former single-page site. The Home links still work without JavaScript.
-if (document.querySelector('.home-paths')) {
+// Follow Home bookmarks from the former single-page site.
+if (document.querySelector('[data-news-preview]')) {
   const oldSections = new Map([
     ['#publications', 'publications.html'],
     ['#journal-articles', 'publications.html'],
