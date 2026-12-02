@@ -32,7 +32,7 @@
   <meta name="twitter:image:alt" content="Sohyun Kim, M.S. Student in Mobility at KAIST. Probabilistic state estimation, nonlinear filtering, brain-inspired spatial state estimation, and Bayesian inference for threat assessment.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="styles.css?v=home-news-layout">
-  <link rel="stylesheet" href="position-track.css?v=11">
+  <link rel="stylesheet" href="position-track.css?v=12">
   <link rel="stylesheet" href="guestbook.css">
   <script src="survey-data.js?v=6" defer></script>
   <script src="survey-scene.js?v=7" defer></script>
@@ -76,7 +76,7 @@
         <figure class="tracking-figure" data-start-time="18.4" aria-label="A survey drone estimates its position using ground markers">
           <div class="survey-preview">
             <img class="tracking-plot" src="assets/survey-still.svg?v=6" width="664" height="250" alt="A quadcopter flies over a ground marker. Two trails show its actual and estimated flight paths, with a 95% uncertainty region around the estimate.">
-            <button class="pilot-launch" type="button" aria-haspopup="dialog" aria-controls="survey-pilot" hidden><span>Take control <span aria-hidden="true">↗</span></span></button>
+            <button class="pilot-launch" type="button" aria-haspopup="dialog" aria-controls="survey-pilot" hidden><span>Fly the drone <span aria-hidden="true">↗</span></span></button>
           </div>
           <button class="tracking-play" type="button" aria-label="Play animation" hidden>
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -206,13 +206,6 @@
       <span class="pilot-status"></span>
     </div>
     <div class="pilot-instruments">
-      <div class="pilot-controls" role="group" aria-label="Steering">
-        <div class="pilot-pad">
-          <button type="button" data-pilot-key="ArrowLeft" aria-label="Turn left">↶</button>
-          <button type="button" data-pilot-key="ArrowRight" aria-label="Turn right">↷</button>
-        </div>
-        <p>Auto-forward · Hold to steer or use ← / →</p>
-      </div>
       <div class="pilot-chart">
         <div class="tracking-error-heading">
           <span class="tracking-error-title">EKF east–west position error</span>
@@ -232,6 +225,13 @@
           </svg>
           <div class="tracking-error-time"><span>0 s</span><span>30 s</span></div>
         </div>
+      </div>
+      <div class="pilot-controls" role="group" aria-label="Steering">
+        <div class="pilot-pad">
+          <button type="button" data-pilot-key="ArrowLeft" aria-label="Turn left">←</button>
+          <button type="button" data-pilot-key="ArrowRight" aria-label="Turn right">→</button>
+        </div>
+        <p>Use ← / → to steer.</p>
       </div>
     </div>
   </dialog>
