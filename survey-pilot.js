@@ -27,6 +27,7 @@
   let frame;
   let lastTick;
   let activeRegion;
+  let hasSteered = false;
 
   const legend = document.querySelector('.tracking-figure .tracking-legend').cloneNode(true);
   status.before(legend);
@@ -101,13 +102,21 @@
     showInput();
   }
 
+  function advance(dt, turn) {
+    model.step(dt, turn);
+    if (turn && !hasSteered) {
+      hasSteered = true;
+      window.sendSiteEvent?.('flight_simulator_steer');
+    }
+    render();
+  }
+
   function tick(now) {
     if (!dialog.open || document.hidden) return;
     const elapsed = now - lastTick;
     if (elapsed >= 1000 / 30) {
       const turn = Number(held('ArrowLeft')) - Number(held('ArrowRight'));
-      model.step(Math.min(elapsed / 1000, 0.12), turn);
-      render();
+      advance(Math.min(elapsed / 1000, 0.12), turn);
       lastTick = now;
     }
     frame = requestAnimationFrame(tick);
@@ -131,9 +140,12 @@
   }
 
   launch.addEventListener('click', () => {
+    if (dialog.open) return;
     dialog.showModal();
     dialog.scrollTop = 0;
+    hasSteered = false;
     restart();
+    window.sendSiteEvent?.('flight_simulator_open');
   });
   dialog.querySelector('.pilot-reset').addEventListener('click', restart);
   dialog.querySelector('.pilot-close').addEventListener('click', () => dialog.close());
@@ -180,8 +192,7 @@
     button.addEventListener('click', event => {
       // A keyboard or assistive-technology button activation gives a short pulse.
       if (event.detail !== 0 || event.pointerType) return;
-      model.step(0.12, button.dataset.pilotKey === 'ArrowLeft' ? 1 : -1);
-      render();
+      advance(0.12, button.dataset.pilotKey === 'ArrowLeft' ? 1 : -1);
     });
   }
   window.addEventListener('blur', clearInput);

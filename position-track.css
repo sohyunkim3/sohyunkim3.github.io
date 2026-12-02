@@ -298,6 +298,7 @@ body:has(#survey-pilot[open]) { overflow: hidden; }
 }
 
 @media (max-width: 480px) {
+  .survey-preview:has(.pilot-launch:not([hidden])) { padding-top: 28px; }
   .tracking-legend { column-gap: 9px; }
   .tracking-legend li { gap: 4px; }
 }

@@ -45,7 +45,9 @@ Edit news entries in `news.html` in reverse chronological order. Home displays t
 
 The Home animation uses `position-track.css`, `position-track.js`, `survey-data.js`, and `survey-scene.js`. Its static preview is `assets/survey-still.svg`.
 
-The **Fly the drone** dialog shares the scene renderer. The quadcopter flies forward at a fixed airspeed and visitors steer left or right. In the wind zone, intermittent easterly gusts physically displace it westward. Air-relative odometry misses this drift, while the downward camera observes ground markers with the same nominal Gaussian noise throughout the map. In the sparse-marker zone, the drone runs on odometry between sightings. `survey-pilot-model.js` estimates horizontal position and heading with an extended Kalman filter. `survey-pilot.js` handles keyboard and touch steering and plots the latest 30 seconds of signed east–west position error with the gust intervals shaded.
+The **Try the flight simulator** dialog shares the scene renderer. The quadcopter flies forward at a fixed airspeed and visitors steer left or right. In the wind zone, intermittent easterly gusts physically displace it westward. Air-relative odometry misses this drift, while the downward camera observes ground markers with the same nominal Gaussian noise throughout the map. In the sparse-marker zone, the drone runs on odometry between sightings. `survey-pilot-model.js` estimates horizontal position and heading with an extended Kalman filter. `survey-pilot.js` handles keyboard and touch steering and plots the latest 30 seconds of signed east–west position error with the gust intervals shaded.
+
+Analytics records `site_flight_simulator_open` per opening and `site_flight_simulator_steer` on the first turn per opening.
 
 Publication figures and award images are optional. Entries without images display text only.
 Images can be opened at a larger size by clicking their thumbnails.
