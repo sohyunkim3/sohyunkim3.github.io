@@ -4,7 +4,7 @@
 
   const ns = "http://www.w3.org/2000/svg";
   const tau = 2 * Math.PI;
-  const windAccent = "#a65b28";
+  const windAccent = "#a77849";
   const floor = (x, y) => window.surveyData.floor(x, y);
   // Project metres to SVG coordinates. The vertical exaggeration separates the
   // vehicle and the ground footprints in the shallow side view.
@@ -41,7 +41,7 @@
     const palette = {
       normal: { fill: "#8ebd9e", opacity: ".10", boundary: "#367a67" },
       sparse: { fill: "#a1adbc", opacity: ".36", boundary: "#68798c" },
-      wind: { fill: "#edb677", opacity: ".42", boundary: windAccent }
+      wind: { fill: "#ebc792", opacity: ".31", boundary: windAccent }
     };
 
     // Trace the existing height field so the zone edges sit on the terrain.
@@ -172,37 +172,46 @@
   function buildDrone(group) {
     // Assemblies are drawn in body coordinates. Their affine projection rotates
     // with yaw and preserves the circular rotor discs in perspective.
-    const dark = "#29474c";
+    const dark = "#233e44";
+    const litEdge = "#6c8586";
     const camera = element(group, "g");
-    element(camera, "path", { d: "M0 -6V-2", stroke: dark, "stroke-width": "2.6" });
-    element(camera, "rect", { x: -3.7, y: -2.6, width: 7.4, height: 5.2, rx: 1.6, fill: dark });
-    element(camera, "circle", { r: 1.4, fill: "#b0d7d3" });
+    element(camera, "path", { d: "M-2.9 -6V-2M2.9 -6V-2", stroke: dark, "stroke-width": 1.8 });
+    element(camera, "path", { d: "M-4.6 -2.8H4.6L3.6 2.7H-3.6Z", fill: "#345c62", stroke: dark, "stroke-width": 1.1 });
+    element(camera, "circle", { cy: .4, r: 1.65, fill: "#b8ded6", stroke: "#22464d", "stroke-width": .65 });
     const frame = element(group, "g");
-    const arms = "M-1.03 -.92L1.03 .92M-1.03 .92L1.03 -.92";
-    element(frame, "path", { d: arms, stroke: dark, "stroke-width": ".2", fill: "none" });
-    element(frame, "path", { d: arms, stroke: "#899c9d", "stroke-width": ".075", fill: "none" });
-    const shell = "M-.59 -.23Q-.66 0 -.59 .23L-.24 .39 .37 .32 .65 0 .37 -.32 -.24 -.39Z";
-    element(frame, "path", { d: shell, fill: dark, stroke: dark, "stroke-width": ".09" });
-    const upper = element(group, "g");
-    element(upper, "path", { d: shell, fill: "#e9ad48", stroke: "#835e2b", "stroke-width": ".075" });
-    element(upper, "path", { d: "M-.33 -.19L.07 -.24 .4 0 .07 .24 -.33 .19Z", fill: "#ffdb8c" });
+    const arms = "M-1.18 -.94L-.49 -.31H.38L1.15 -.94M-1.18 .94L-.49 .31H.38L1.15 .94";
+    element(frame, "path", { d: arms, stroke: dark, "stroke-width": ".23", fill: "none" });
+    element(frame, "path", { d: arms, stroke: litEdge, "stroke-width": ".073", fill: "none" });
+    const shell = "M-.74 -.23L-.5 -.4 .38 -.33 .75 -.17 .86 0 .75 .17 .38 .33 -.5 .4 -.74 .23Z";
+    element(frame, "path", { d: shell, fill: "#3b5758", stroke: dark, "stroke-width": ".09" });
+
+    const motors = element(group, "g");
     const blades = [];
-    for (const forward of [-1.03, 1.03]) {
-      for (const side of [-.92, .92]) {
-        const hub = element(upper, "g", { transform: `translate(${forward} ${side})`, "data-drone-rotor": "" });
-        element(hub, "circle", { r: ".55", fill: "#f2f6f2", "fill-opacity": ".8", stroke: "#617777", "stroke-width": ".065" });
-        blades.push(element(hub, "path", { d: "M-.51 -.045Q-.27 -.18 0 -.04L.51 .045Q.27 .18 0 .04Z", fill: dark }));
-        element(hub, "circle", { r: ".102", fill: dark });
+    for (const forward of [-1.18, 1.15]) {
+      for (const side of [-.94, .94]) {
+        const hub = element(motors, "g", { transform: `translate(${forward} ${side})`, "data-drone-rotor": "" });
+        element(hub, "circle", { r: ".18", fill: dark, stroke: litEdge, "stroke-width": ".054" });
+        element(hub, "circle", { r: ".59", fill: "#f8fbf7", "fill-opacity": ".18", stroke: "#44666a", "stroke-opacity": ".43", "stroke-width": ".042" });
+        blades.push(element(hub, "path", { d: "M-.55 -.025Q-.38 -.18 -.04 -.045L.55 .025Q.38 .18 .04 .045Z", fill: dark, "fill-opacity": ".85" }));
+        element(hub, "circle", { r: ".083", fill: forward > 0 ? "#9dd3c6" : "#c0c7c0" });
       }
     }
+
+    const upper = element(group, "g");
+    element(upper, "path", { d: shell, fill: "#bd8438", stroke: "#754d27", "stroke-width": ".065" });
+    element(upper, "path", { d: "M-.64 -.17L-.44 -.31 .34 -.25 .7 -.11 .79 0 .47 .12 -.39 .10Z", fill: "#f4bb59" });
+    element(upper, "path", { d: "M-.49 -.16L-.31 -.24 .34 -.195 .57 -.10", fill: "none", stroke: "#ffe1a3", "stroke-width": ".065" });
+    element(upper, "path", { d: "M.64 -.10L.73 -.066 .66 0", fill: "none", stroke: "#a9ded2", "stroke-width": ".074" });
+
     return (origin, yaw, time) => {
       const [u, v] = project(origin);
       const [fx, fy] = project(bodyPoint(origin, yaw, 1, 0, 0));
       const [sx, sy] = project(bodyPoint(origin, yaw, 0, 1, 0));
       const matrix = `matrix(${fx-u} ${fy-v} ${sx-u} ${sy-v} ${u} `;
       frame.setAttribute("transform", matrix + v + ")");
-      upper.setAttribute("transform", matrix + (v - 3.7) + ")");
-      const [cx, cy] = project(bodyPoint(origin, yaw, .28, 0, -.26));
+      upper.setAttribute("transform", matrix + (v - 3.4) + ")");
+      motors.setAttribute("transform", matrix + (v - 2.1) + ")");
+      const [cx, cy] = project(bodyPoint(origin, yaw, .38, 0, -.24));
       camera.setAttribute("transform", `translate(${cx} ${cy})`);
       blades.forEach((blade, i) => {
         const direction = i === 0 || i === 3 ? 1 : -1;
@@ -217,12 +226,12 @@
     group.setAttribute("data-wind-streaks", "");
     group.setAttribute("pointer-events", "none");
     const angle = Math.atan2(verticalX, horizontalX) * 180 / Math.PI;
-    const lanes = [-38, -24, -10, 6, 22, 36].map((offset, i) => {
+    const lanes = [-32, -17, 16, 31].map((offset, i) => {
       const stream = element(group, "g");
-      const length = 16 + i % 3 * 4;
-      const d = `M${length} 0Q9 1 0 0M4 -2.4L0 0L4 2.4`;
-      element(stream, "path", { d, fill: "none", stroke: "#fff5df", "stroke-width": 3.1 });
-      element(stream, "path", { d, fill: "none", stroke: windAccent, "stroke-width": 1.45 });
+      const length = 13 + i % 2 * 4;
+      const d = `M${length} 0Q7 1 0 0M3.5 -2L0 0L3.5 2`;
+      element(stream, "path", { d, fill: "none", stroke: "#fff6e7", "stroke-width": 2.4 });
+      element(stream, "path", { d, fill: "none", stroke: windAccent, "stroke-width": 1.15 });
       return { stream, offset };
     });
     let phase = 0, previousTime;
@@ -232,13 +241,15 @@
       previousTime = time;
       group.setAttribute("display", windGustActive ? "inline" : "none");
       if (!windGustActive) return;
-      phase = (phase + dt * (15 + windSpeed * horizontalX)) % 170;
+      const spread = 152;
+      phase = (phase + dt * windSpeed * horizontalX) % spread;
       const [x, y] = project(truth);
       group.setAttribute("transform", `translate(${x} ${y}) rotate(${angle})`);
+      const intensity = Math.min(.8, .40 + windSpeed * .22);
       lanes.forEach(({stream, offset}, i) => {
-        const travelled = (phase + i * 69) % 170;
-        stream.setAttribute("transform", `translate(${85 - travelled} ${offset})`);
-        stream.setAttribute("opacity", Math.max(0, Math.min(1, travelled / 10, (170 - travelled) / 10)));
+        const travelled = (phase + i * 47 + 8) % spread;
+        stream.setAttribute("transform", `translate(${spread / 2 - travelled} ${offset})`);
+        stream.setAttribute("opacity", intensity * Math.min(1, travelled / 13, (spread - travelled) / 13));
       });
     };
   }

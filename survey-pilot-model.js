@@ -69,8 +69,8 @@
         return 0;
       }
       if (!gust || time >= gust.start + gust.duration) {
-        const delay = gust ? 2.2 + 1.2 * uniform() : .9;
-        gust = { start: time + delay, duration: 1.6 + .6 * uniform(), peak: 4.8 + 2 * uniform() };
+        const delay = gust ? 1.8 + 1.2 * uniform() : .9;
+        gust = { start: time + delay, duration: 2.2 + .6 * uniform(), peak: 1.5 + .3 * uniform() };
       }
       if (time <= gust.start) return 0;
       const phase = (time - gust.start) / gust.duration;
