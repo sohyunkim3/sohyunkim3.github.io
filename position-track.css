@@ -216,13 +216,32 @@ body:has(#survey-pilot[open]) { overflow: hidden; }
 }
 .pilot-region [data-region="normal"] { --region-color: #467a68; --region-fill: #deeee4; }
 .pilot-region [data-region="sparse"] { --region-color: #5c748b; --region-fill: #e0eaf3; }
-.pilot-region [data-region="outliers"] { --region-color: #a76231; --region-fill: #fae5d4; }
+.pilot-region [data-region="wind"] { --region-color: #a76231; --region-fill: #fae5d4; }
 .pilot-region [aria-current="true"] { border-color: var(--region-color); color: var(--ink); font-weight: 600; }
 .pilot-scene { display: block; width: 100%; height: clamp(230px, 48dvh, 455px); background: #f0f7f5; }
+.pilot-map { position: relative; }
+.pilot-wind {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 10px;
+  border-inline-start: 2px solid #a76231;
+  color: #713d1e;
+  background: #fffcf4ef;
+  font-size: .78rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.pilot-wind[hidden] { display: none; }
+.pilot-wind strong { color: inherit; }
+.pilot-wind-arrow { font: 1.45rem/1 system-ui, sans-serif; }
+.pilot-wind-speed { display: block; font: .71rem/1.4 var(--mono); }
 .pilot-scene-meta { justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; padding-block: 9px; border-bottom: 1px solid var(--line); }
 .pilot-scene-meta .tracking-legend { margin: 0; justify-content: flex-start; }
 .pilot-status { color: var(--accent); font: .73rem/1.5 var(--mono); }
-.pilot-status.is-outlier { color: #8f4b22; }
 .pilot-instruments { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: clamp(18px, 5vw, 75px); padding-block: 16px; }
 .pilot-pad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 12rem); }
 .pilot-pad button {
@@ -245,13 +264,14 @@ body:has(#survey-pilot[open]) { overflow: hidden; }
 .pilot-pad button.is-held { background: var(--accent); color: white; }
 .pilot-controls p { margin: 7px 0 0; color: var(--muted); font-size: .75rem; }
 .pilot-chart { min-width: 0; font-size: .75rem; line-height: 1.4; }
-.pilot-chart-keys, .pilot-outlier-key { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.pilot-outlier-key::before { content: ''; width: 2px; height: 8px; background: #a76231; }
-.pilot-chart .pilot-outliers { fill: none; stroke: #a76231; stroke-width: 1.5px; }
+.pilot-chart-keys, .pilot-gust-key { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pilot-gust-key::before { content: ''; width: 12px; height: 8px; background: #f3d9b5; }
+.pilot-chart .pilot-gusts { fill: #dc952f; fill-opacity: .25; }
 @media (max-width: 640px) {
   #survey-pilot { width: calc(100% - 12px); max-height: calc(100dvh - 12px); }
   .pilot-header { padding-block: 5px; }
   .pilot-scene { height: clamp(170px, 34dvh, 300px); }
+  .pilot-wind { top: auto; bottom: 8px; right: 8px; }
   .pilot-instruments { grid-template-columns: 1fr; gap: 12px; padding-block: 12px; }
   .pilot-pad { width: 100%; gap: 12px; }
   .pilot-controls p { text-align: center; }

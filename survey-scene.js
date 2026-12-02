@@ -1,10 +1,10 @@
-// An oblique view of a survey vehicle and its estimated position above a mapped seabed.
+// An oblique view of a survey drone and its estimated position above mapped terrain.
 (() => {
   "use strict";
 
   const ns = "http://www.w3.org/2000/svg";
   const tau = 2 * Math.PI;
-  const outlierAccent = "#a76231";
+  const windAccent = "#a65b28";
   const floor = (x, y) => window.surveyData.floor(x, y);
   // Project metres to SVG coordinates. The vertical exaggeration separates the
   // vehicle and the ground footprints in the shallow side view.
@@ -41,10 +41,10 @@
     const palette = {
       normal: { fill: "#8ebd9e", opacity: ".10", boundary: "#367a67" },
       sparse: { fill: "#a1adbc", opacity: ".36", boundary: "#68798c" },
-      outliers: { fill: "#edb677", opacity: ".42", boundary: outlierAccent }
+      wind: { fill: "#edb677", opacity: ".42", boundary: windAccent }
     };
 
-    // Trace the existing height field so the zone edges sit on the seabed.
+    // Trace the existing height field so the zone edges sit on the terrain.
     for (const { id, from, to } of regions) {
       const left = yCoordinates.map(y => ground(from, y));
       const right = yCoordinates.map(y => ground(to, y));
@@ -169,47 +169,77 @@
     });
   }
 
-  // The floats, crossbars, skids and downward-facing instrument are drawn in body coordinates.
-  function buildVehicle(group) {
-    const parts = [];
-    function part(vertices, fill, stroke, width, closed = true) {
-      const el = element(group, "path", { fill, stroke, "stroke-width": width, "stroke-linejoin": "round", "stroke-linecap": "round" });
-      parts.push({ vertices, el, closed });
-    }
-    for (const side of [-.30, .30]) {
-      part([[-.59, side, -.31], [-.48, side, -.41], [.49, side, -.41], [.6, side, -.30]], "none", "#274c50", 1.75, false);
-      for (const f of [-.36, .36]) part([[f, side, -.38], [f, side, .03]], "none", "#34585c", 1.45, false);
-    }
-    for (const f of [-.37, .36]) part([[f, -.41, .04], [f, .41, .04]], "none", "#315255", 2.2, false);
-    const hull = [[-.47,-.20], [.35,-.20], [.50,-.1], [.50,.1], [.35,.20], [-.47,.20]];
-    part(hull.map(([f,s]) => [f,s,-.15]), "#41696a", "#315558", .8);
-    part([[.50,-.10,-.15],[.50,.10,-.15],[.50,.10,.08],[.50,-.10,.08]], "#406568", "#355557", .6);
-    part(hull.map(([f,s]) => [f,s,.08]), "#6f9793", "#365f60", .7);
-    const baseParts = parts.length;
-    for (const side of [-.34, .34]) {
-      const outline = [[-.66,-.06],[-.57,-.13],[.52,-.13],[.65,-.06],[.66,.06],[.54,.13],[-.57,.13],[-.66,.06]];
-      part(outline.map(([f,s]) => [f,side+s,.08]), "#c49236", "#8b6e35", .8);
-      part(outline.map(([f,s]) => [f,side+s,.24]), "#f0c466", "#916a29", .8);
-      part([[-.42,side-.055,.25],[.44,side-.055,.25]], "none", "#fae0a0", 1, false);
-      for (const f of [-.39, .29]) part([[f,side-.11,.245],[f,side+.11,.245]], "none", "#947536", .8, false);
-    }
-    const dome = element(group, "circle", { r: "2.35", fill: "#3d6467", stroke: "#f5f3d9", "stroke-width": ".7" });
-    return (origin, heading) => {
-      const onBody = (f, s, z) => bodyPoint(origin, heading, 1.58 * f, 1.68 * s, 1.12 * z);
-      parts.forEach(({ vertices, el, closed }) => {
-        el.setAttribute("d", path(vertices.map(v => onBody(...v)), closed));
-      });
-      // Reverse the two float groups when the vehicle turns its other side toward the visitor.
-      const nearSide = Math.cos(heading) * verticalY - Math.sin(heading) * verticalX < 0 ? -1 : 1;
-      const near = nearSide < 0 ? parts.slice(baseParts,baseParts + 5) : parts.slice(baseParts + 5);
-      if (group.dataset.near !== String(nearSide)) {
-        near.forEach(part => group.appendChild(part.el));
-        group.appendChild(dome);
-        group.dataset.near = String(nearSide);
+  function buildDrone(group) {
+    // Assemblies are drawn in body coordinates. Their affine projection rotates
+    // with yaw and preserves the circular rotor discs in perspective.
+    const dark = "#29474c";
+    const camera = element(group, "g");
+    element(camera, "path", { d: "M0 -6V-2", stroke: dark, "stroke-width": "2.6" });
+    element(camera, "rect", { x: -3.7, y: -2.6, width: 7.4, height: 5.2, rx: 1.6, fill: dark });
+    element(camera, "circle", { r: 1.4, fill: "#b0d7d3" });
+    const frame = element(group, "g");
+    const arms = "M-1.03 -.92L1.03 .92M-1.03 .92L1.03 -.92";
+    element(frame, "path", { d: arms, stroke: dark, "stroke-width": ".2", fill: "none" });
+    element(frame, "path", { d: arms, stroke: "#899c9d", "stroke-width": ".075", fill: "none" });
+    const shell = "M-.59 -.23Q-.66 0 -.59 .23L-.24 .39 .37 .32 .65 0 .37 -.32 -.24 -.39Z";
+    element(frame, "path", { d: shell, fill: dark, stroke: dark, "stroke-width": ".09" });
+    const upper = element(group, "g");
+    element(upper, "path", { d: shell, fill: "#e9ad48", stroke: "#835e2b", "stroke-width": ".075" });
+    element(upper, "path", { d: "M-.33 -.19L.07 -.24 .4 0 .07 .24 -.33 .19Z", fill: "#ffdb8c" });
+    const blades = [];
+    for (const forward of [-1.03, 1.03]) {
+      for (const side of [-.92, .92]) {
+        const hub = element(upper, "g", { transform: `translate(${forward} ${side})`, "data-drone-rotor": "" });
+        element(hub, "circle", { r: ".55", fill: "#f2f6f2", "fill-opacity": ".8", stroke: "#617777", "stroke-width": ".065" });
+        blades.push(element(hub, "path", { d: "M-.51 -.045Q-.27 -.18 0 -.04L.51 .045Q.27 .18 0 .04Z", fill: dark }));
+        element(hub, "circle", { r: ".102", fill: dark });
       }
-      const [u,v] = project(onBody(.22, 0, .17));
-      dome.setAttribute("cx", u);
-      dome.setAttribute("cy", v);
+    }
+    return (origin, yaw, time) => {
+      const [u, v] = project(origin);
+      const [fx, fy] = project(bodyPoint(origin, yaw, 1, 0, 0));
+      const [sx, sy] = project(bodyPoint(origin, yaw, 0, 1, 0));
+      const matrix = `matrix(${fx-u} ${fy-v} ${sx-u} ${sy-v} ${u} `;
+      frame.setAttribute("transform", matrix + v + ")");
+      upper.setAttribute("transform", matrix + (v - 3.7) + ")");
+      const [cx, cy] = project(bodyPoint(origin, yaw, .28, 0, -.26));
+      camera.setAttribute("transform", `translate(${cx} ${cy})`);
+      blades.forEach((blade, i) => {
+        const direction = i === 0 || i === 3 ? 1 : -1;
+        blade.setAttribute("transform", `rotate(${(time * 180 * direction + 51 * i) % 360})`);
+      });
+    };
+  }
+
+  function buildWind(group) {
+    // Arrowheads travel along the projected east–west axis. Integrating gust
+    // speed keeps the flow moving west as a gust strengthens or fades.
+    group.setAttribute("data-wind-streaks", "");
+    group.setAttribute("pointer-events", "none");
+    const angle = Math.atan2(verticalX, horizontalX) * 180 / Math.PI;
+    const lanes = [-38, -24, -10, 6, 22, 36].map((offset, i) => {
+      const stream = element(group, "g");
+      const length = 16 + i % 3 * 4;
+      const d = `M${length} 0Q9 1 0 0M4 -2.4L0 0L4 2.4`;
+      element(stream, "path", { d, fill: "none", stroke: "#fff5df", "stroke-width": 3.1 });
+      element(stream, "path", { d, fill: "none", stroke: windAccent, "stroke-width": 1.45 });
+      return { stream, offset };
+    });
+    let phase = 0, previousTime;
+    return ({ time, truth, windSpeed, windGustActive }) => {
+      if (time < previousTime) phase = 0;
+      const dt = Math.max(0, time - (previousTime ?? time));
+      previousTime = time;
+      group.setAttribute("display", windGustActive ? "inline" : "none");
+      if (!windGustActive) return;
+      phase = (phase + dt * (15 + windSpeed * horizontalX)) % 170;
+      const [x, y] = project(truth);
+      group.setAttribute("transform", `translate(${x} ${y}) rotate(${angle})`);
+      lanes.forEach(({stream, offset}, i) => {
+        const travelled = (phase + i * 69) % 170;
+        stream.setAttribute("transform", `translate(${85 - travelled} ${offset})`);
+        stream.setAttribute("opacity", Math.max(0, Math.min(1, travelled / 10, (170 - travelled) / 10)));
+      });
     };
   }
 
@@ -277,8 +307,8 @@
     const envelope = element(art, "ellipse", { fill: "#76b6bd", "fill-opacity": ".17", stroke: "#43858e", "stroke-width": "1.1" });
     const wire = pilot ? null : element(art, "path", { fill: "none", stroke: "#498b94", "stroke-width": "1", "stroke-opacity": ".95" });
     const pos = element(art, "circle", { r: "2.2", fill: "#276c75", stroke: "#fff", "stroke-width": ".7" });
-    const vehicle = buildVehicle(element(art, "g"));
-    const bow = pilot ? element(art, "path", { fill: "#ad7723", stroke: "#ffecaf", "stroke-width": ".8" }) : null;
+    const drawWind = pilot ? buildWind(element(art, "g")) : null;
+    const drone = buildDrone(element(art, "g"));
     return state => {
       if (follow) follow(state);
       const key = state.landmarks.join("|");
@@ -300,11 +330,6 @@
       const fixOpacity = fix ? Math.max(0, 1 - state.fixAge / .22) : 0;
       fixRay.setAttribute("d", fixOpacity > 0 ? path([state.truth, ground(...fix)]) : "");
       fixRay.setAttribute("opacity", fixOpacity);
-      if (pilot) {
-        const outlierFix = fixOpacity > 0 && state.fix === state.lastOutlierMarker &&
-          Math.abs(state.time - state.fixAge - state.lastOutlierTime) < 1e-7;
-        fixRay.setAttribute("stroke", outlierFix ? outlierAccent : "#317f7b");
-      }
       truthTrail.setAttribute("d", path(state.truthTrail));
       estimateTrail.setAttribute("d", path(state.estimateTrail));
       // In pilot mode depth is known, and the 95% ellipse includes the XY
@@ -315,11 +340,8 @@
       const [u,v] = project(state.estimate);
       pos.setAttribute("cx", u);
       pos.setAttribute("cy", v);
-      vehicle(state.truth, state.heading);
-      if (bow) {
-        const nose = [[.95,-.21], [1.64,0], [.95,.21]].map(([f,s]) => bodyPoint(state.truth, state.heading, f, s, .19));
-        bow.setAttribute("d", path(nose, true));
-      }
+      if (drawWind) drawWind(state);
+      drone(state.truth, state.heading, state.time);
     };
   };
 })();

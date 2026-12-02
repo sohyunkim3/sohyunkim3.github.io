@@ -12,7 +12,7 @@
   svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   svg.setAttribute('class', 'tracking-plot');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'An underwater robot surveys a mapped seafloor. The two trails show its actual and estimated paths. As long as its camera can see seafloor markers, new observations update the position estimate and its uncertainty.');
+  svg.setAttribute('aria-label', 'A quadcopter surveys mapped terrain. The two trails show its actual and estimated flight paths. When its camera sees ground markers, new observations update the position estimate and its uncertainty.');
   const drawScene = window.createSurveyScene(svg);
   const { duration } = data;
   const playbackRate = 2;

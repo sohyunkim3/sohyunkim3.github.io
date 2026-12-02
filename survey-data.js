@@ -1,4 +1,4 @@
-// Synthetic seafloor survey. World coordinates are metres, with z up.
+// Synthetic aerial survey. World coordinates are metres, with z up.
 // Playback samples a prescribed route and interpolates an offline navigation record.
 (() => {
   "use strict";

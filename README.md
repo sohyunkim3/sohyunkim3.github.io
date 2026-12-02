@@ -45,7 +45,7 @@ Edit news entries in `news.html` in reverse chronological order. Home displays t
 
 The Home animation uses `position-track.css`, `position-track.js`, `survey-data.js`, and `survey-scene.js`. Its static preview is `assets/survey-still.svg`.
 
-The **Take control** dialog shares the scene renderer. The robot drives forward at a fixed speed and visitors steer left or right. `survey-pilot.js` handles keyboard and touch input and plots the latest 30 seconds of lateral position error and outlier timestamps. `survey-pilot-model.js` estimates the robot's horizontal position and heading from noisy odometry and camera observations using an extended Kalman filter. The robot crosses a normal observation region, a region with few visible landmarks, and a region with a Gaussian mixture in the camera noise. The filter uses the nominal Gaussian measurement covariance throughout.
+The **Take control** dialog shares the scene renderer. The quadcopter flies forward at a fixed airspeed and visitors steer left or right. In the wind zone, intermittent easterly gusts physically displace it westward. Air-relative odometry misses this drift, while the downward camera observes ground markers with the same nominal Gaussian noise throughout the map. In the sparse-marker zone, the drone runs on odometry between sightings. `survey-pilot-model.js` estimates horizontal position and heading with an extended Kalman filter. `survey-pilot.js` handles keyboard and touch steering and plots the latest 30 seconds of signed east–west position error with the gust intervals shaded.
 
 Publication figures and award images are optional. Entries without images display text only.
 Images can be opened at a larger size by clicking their thumbnails.

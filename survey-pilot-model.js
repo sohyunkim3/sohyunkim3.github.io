@@ -1,26 +1,26 @@
-// Level, depth-controlled survey robot with body-frame odometry and a downward camera.
+// Level survey drone using airspeed dead reckoning and a downward camera.
 (() => {
   'use strict';
 
-  const depthCoordinate = 3.6;
+  const altitude = 3.6;
   const focalLength = 260; // pixels, measured from the principal point
   const pixelNoise = 7;
-  const outlierProbability = .18;
-  const outlierPixelNoise = 60;
   const simulationStep = 1 / 30;
   const forwardSpeed = 2.4; // metres per second
+  const windZone = { id: 'wind', from: 15, to: 33 };
   const regions = [
-    { id: 'normal', from: 0, to: 22.5 },
-    { id: 'sparse', from: 22.5, to: 36 },
-    { id: 'outliers', from: 36, to: 60 }
+    { id: 'normal', from: 0, to: 15 },
+    windZone,
+    { id: 'sparse', from: 33, to: 47 },
+    { id: 'normal', from: 47, to: 60 }
   ];
   const landmarks = [
-    [3, -6], [5, 1], [8, -.7], [12, .3], [16, -.5], [20, .8],
-    [4, 7], [9, 9], [13, 5], [17, 10], [21, 6],
-    [8, -9], [12, -5], [17, -8], [20, -12],
-    [38, -.4], [42, .7], [46, -.5], [51, .4], [56, -.8],
-    [38, 6], [42, 10], [47, 5], [53, 9], [58, 6],
-    [38, -8], [42, -5], [47, -10], [53, -6], [57, -11]
+    [3, -6], [5, -2.5], [8.5, -1.5], [12, -1], [15.5, -.3], [19, .6],
+    [22.5, 1.4], [26, 2.2], [29.5, 3.3], [32, 3.8],
+    [4, 7], [9, 9], [13, 5], [17, 10], [21, 6], [26, 8], [31, 10],
+    [8, -9], [12, -5], [17, -8], [20, -12], [25, -5], [31, -9],
+    [40, -10], [48, 6], [52, 7], [56, 8], [59, 9],
+    [48, -6], [52, .7], [55, -10], [59, -.6]
   ];
 
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -34,19 +34,19 @@
     const [x, y, heading] = pose;
     const dx = marker[0] - x, dy = marker[1] - y;
     const c = Math.cos(heading), s = Math.sin(heading);
-    const scale = focalLength / (depthCoordinate - groundZ);
+    const scale = focalLength / (altitude - groundZ);
     const u = scale * (c * dx + s * dy);
     const v = scale * (-s * dx + c * dy);
     return { u, v, scale, c, s };
   }
 
   window.createSurveyPilotModel = () => {
-    const seabedZ = landmarks.map(([x, y]) => window.surveyData.floor(x, y));
-    const truth = [6, 0, 0]; // x, y, yaw; depth and attitude about the other axes are known
-    const estimate = [6.18, -.2, .065];
+    const groundZ = landmarks.map(([x, y]) => window.surveyData.floor(x, y));
+    const truth = [6, -2, .16]; // east, north, yaw; altitude, pitch and roll are known
+    const estimate = [6.18, -2.2, .225];
     let covariance = [[.16, 0, 0], [0, .16, 0], [0, 0, .0225]];
     let time = 0, remainder = 0, fix = -1, fixTime = -Infinity;
-    let region, lastOutlierTime = -Infinity, lastOutlierMarker = -1, atBoundary = false;
+    let region, gust, windSpeed = 0, atBoundary = false;
     let visible = [];
     const nextObservation = landmarks.map(() => -Infinity);
     const truthTrail = [], estimateTrail = [];
@@ -59,14 +59,35 @@
     function normal() {
       return Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());
     }
-    const xyz = pose => [pose[0], pose[1], depthCoordinate];
+    const xyz = pose => [pose[0], pose[1], altitude];
+
+    // A random gust episode separated by calm air gives a non-Gaussian,
+    // temporally correlated disturbance. Strength is westward ground speed (m/s).
+    function easterlyWind() {
+      if (region !== 'wind') {
+        gust = null;
+        return 0;
+      }
+      if (!gust || time >= gust.start + gust.duration) {
+        const delay = gust ? 2.2 + 1.2 * uniform() : .9;
+        gust = { start: time + delay, duration: 1.6 + .6 * uniform(), peak: 4.8 + 2 * uniform() };
+      }
+      if (time <= gust.start) return 0;
+      const phase = (time - gust.start) / gust.duration;
+      const edgeDistance = Math.min(truth[0] - windZone.from, windZone.to - truth[0]);
+      const edgeTaper = clamp(edgeDistance / 1.5, 0, 1);
+      return gust.peak * edgeTaper * Math.sin(Math.PI * phase) ** 2;
+    }
 
     function move(turn) {
       const yawChange = turn * 1.25 * simulationStep;
       const midYaw = truth[2] + yawChange / 2;
       const requestedDistance = forwardSpeed * simulationStep;
-      const dx = requestedDistance * Math.cos(midYaw), dy = requestedDistance * Math.sin(midYaw);
-      // The survey boundary stops translation. Odometry senses the distance actually travelled.
+      windSpeed = easterlyWind();
+      const dx = requestedDistance * Math.cos(midYaw) - windSpeed * simulationStep;
+      const dy = requestedDistance * Math.sin(midYaw);
+      // The flight boundary stops the step early. Only the elapsed air-relative
+      // displacement is available for dead reckoning; wind acts on ground truth.
       let fraction = 1;
       const minX = regions[0].from, maxX = regions[regions.length - 1].to;
       if (dx > 0) fraction = Math.min(fraction, (maxX - truth[0]) / dx);
@@ -102,7 +123,7 @@
     }
 
     function correct(marker, observedU, observedV) {
-      const { u, v, scale, c, s } = camera(estimate, landmarks[marker], seabedZ[marker]);
+      const { u, v, scale, c, s } = camera(estimate, landmarks[marker], groundZ[marker]);
       const H = [[-scale*c, -scale*s, v], [scale*s, -scale*c, -u]];
       const PHt = multiply(covariance, transpose(H));
       const S = multiply(H, PHt);
@@ -124,26 +145,18 @@
     }
 
     function observe() {
-      // The two internal boundaries describe where the robot is, independently of camera visibility.
       region = regions.find(({ to }, i) => truth[0] < to || i === regions.length - 1).id;
+      if (region !== 'wind') windSpeed = 0;
       visible = [];
       landmarks.forEach((marker, i) => {
-        const { u, v } = camera(truth, marker, seabedZ[i]);
+        const { u, v } = camera(truth, marker, groundZ[i]);
         if (Math.abs(u) > focalLength * .65 || Math.abs(v) > focalLength * .48) {
           nextObservation[i] = -Infinity;
           return;
         }
         visible.push(i);
         if (time + 1e-9 < nextObservation[i]) return;
-        // Draw camera noise from a Gaussian mixture in the outlier region. The EKF
-        // still uses the nominal covariance so its reported uncertainty can be optimistic.
-        const outlier = region === 'outliers' && uniform() < outlierProbability;
-        const noise = outlier ? outlierPixelNoise : pixelNoise;
-        correct(i, u + noise * normal(), v + noise * normal());
-        if (outlier) {
-          lastOutlierTime = time;
-          lastOutlierMarker = i;
-        }
+        correct(i, u + pixelNoise * normal(), v + pixelNoise * normal());
         const due = Number.isFinite(nextObservation[i]) ? nextObservation[i] : time;
         nextObservation[i] = due + .25;
         fix = i;
@@ -181,7 +194,7 @@
         const variance = [covariance[0][0], covariance[1][1], 0];
         return {
           time, truth: xyz(truth), heading: truth[2], estimate: xyz(estimate),
-          region, lastOutlierTime, lastOutlierMarker, atBoundary,
+          region, windSpeed, windGustActive: windSpeed > .05, atBoundary,
           covariance, variance, radii: variance.map(value => Math.sqrt(5.991465 * value)),
           landmarks, visible, fix: visible.includes(fix) ? fix : -1, fixAge: time - fixTime,
           truthTrail: [...truthTrail, xyz(truth)], estimateTrail: [...estimateTrail, xyz(estimate)]

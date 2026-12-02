@@ -32,13 +32,13 @@
   <meta name="twitter:image:alt" content="Sohyun Kim, M.S. Student in Mobility at KAIST. Probabilistic state estimation, nonlinear filtering, brain-inspired spatial state estimation, and Bayesian inference for threat assessment.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="styles.css?v=home-news-layout">
-  <link rel="stylesheet" href="position-track.css?v=9">
+  <link rel="stylesheet" href="position-track.css?v=10">
   <link rel="stylesheet" href="guestbook.css">
-  <script src="survey-data.js?v=5" defer></script>
-  <script src="survey-scene.js?v=5" defer></script>
-  <script src="position-track.js?v=8" defer></script>
-  <script src="survey-pilot-model.js?v=2" defer></script>
-  <script src="survey-pilot.js?v=2" defer></script>
+  <script src="survey-data.js?v=6" defer></script>
+  <script src="survey-scene.js?v=6" defer></script>
+  <script src="position-track.js?v=9" defer></script>
+  <script src="survey-pilot-model.js?v=3" defer></script>
+  <script src="survey-pilot.js?v=3" defer></script>
   <script src="script.js?v=home-news-layout" defer></script>
   <script src="guestbook.js" defer></script>
 </head>
@@ -73,9 +73,9 @@
             </div>
           </div>
         </div>
-        <figure class="tracking-figure" data-start-time="18.4" aria-label="An underwater survey robot estimates its position using seafloor markers">
+        <figure class="tracking-figure" data-start-time="18.4" aria-label="A survey drone estimates its position using ground markers">
           <div class="survey-preview">
-            <img class="tracking-plot" src="assets/survey-still.svg?v=4" width="664" height="250" alt="A survey robot above the seafloor. Its camera looks down at a marker. Two trails show its actual and estimated positions, with a 95% uncertainty region around the estimate.">
+            <img class="tracking-plot" src="assets/survey-still.svg?v=5" width="664" height="250" alt="A quadcopter flies over a ground marker. Two trails show its actual and estimated flight paths, with a 95% uncertainty region around the estimate.">
             <button class="pilot-launch" type="button" aria-haspopup="dialog" aria-controls="survey-pilot" hidden><span>Take control <span aria-hidden="true">↗</span></span></button>
           </div>
           <button class="tracking-play" type="button" aria-label="Play animation" hidden>
@@ -84,7 +84,7 @@
             </svg>
           </button>
           <ul class="tracking-legend" aria-label="Survey legend">
-            <li class="key-route">Robot path</li>
+            <li class="key-route">Flight path</li>
             <li class="key-estimate">Estimate</li>
             <li class="key-fov">Camera FOV</li>
             <li class="key-region">95% region</li>
@@ -184,18 +184,24 @@
   </div>
   <dialog id="survey-pilot" aria-labelledby="pilot-title">
     <header class="pilot-header">
-      <h2 id="pilot-title">Seafloor survey</h2>
+      <h2 id="pilot-title">Drone survey</h2>
       <div class="pilot-actions">
         <button type="button" class="pilot-reset">Restart</button>
         <button type="button" class="viewer-close pilot-close" aria-label="Close survey" autofocus>×</button>
       </div>
     </header>
-    <ul class="pilot-region" aria-label="Observation regions">
+    <ul class="pilot-region" aria-label="Flight conditions">
       <li data-region="normal">Normal</li>
+      <li data-region="wind">Easterly gusts</li>
       <li data-region="sparse">Sparse markers</li>
-      <li data-region="outliers">Non-Gaussian</li>
     </ul>
-    <svg class="pilot-scene" role="img" aria-label="Survey robot and its estimated path over a 60 by 28 metre seafloor"></svg>
+    <div class="pilot-map">
+      <svg class="pilot-scene" role="img" aria-label="A quadcopter and its estimated flight path over a 60 by 28 metre survey area. Wind streaks show gusts blowing west."></svg>
+      <div class="pilot-wind" hidden>
+        <span class="pilot-wind-arrow" aria-hidden="true">←</span>
+        <div><strong>Gust from the east</strong><span class="pilot-wind-speed"></span></div>
+      </div>
+    </div>
     <div class="pilot-scene-meta">
       <span class="pilot-status"></span>
     </div>
@@ -209,20 +215,20 @@
       </div>
       <div class="pilot-chart">
         <div class="tracking-error-heading">
-          <span class="tracking-error-title">EKF lateral position error</span>
+          <span class="tracking-error-title">EKF east–west position error</span>
           <div class="pilot-chart-keys">
             <span class="tracking-error-key">±3σ</span>
-            <span class="pilot-outlier-key">Outlier</span>
+            <span class="pilot-gust-key">Gust</span>
           </div>
         </div>
         <div class="tracking-error-chart">
           <div class="tracking-error-scale" aria-hidden="true"><span class="tracking-error-upper"></span><span>0</span><span class="tracking-error-lower"></span></div>
-          <svg class="tracking-error-plot" viewBox="0 0 664 92" preserveAspectRatio="none" role="img" aria-label="Live lateral position error and its three standard deviation bounds in metres, with ticks for injected outliers">
+          <svg class="tracking-error-plot" viewBox="0 0 664 92" preserveAspectRatio="none" role="img" aria-label="Estimated minus actual east position in metres. The band shows plus or minus three standard deviations. Amber shading marks wind gusts.">
             <path class="tracking-error-grid" d="M0 1H664 M0 91H664"/>
             <path class="tracking-error-band"/>
+            <path class="pilot-gusts"/>
             <path class="tracking-error-zero" d="M0 46H664"/>
             <path class="tracking-error-line"/>
-            <path class="pilot-outliers"/>
           </svg>
           <div class="tracking-error-time"><span>0 s</span><span>30 s</span></div>
         </div>

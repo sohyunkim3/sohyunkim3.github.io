@@ -6,10 +6,12 @@
 
   const scene = dialog.querySelector('.pilot-scene');
   const status = dialog.querySelector('.pilot-status');
+  const windNotice = dialog.querySelector('.pilot-wind');
+  const windReading = windNotice.querySelector('.pilot-wind-speed');
   const chart = dialog.querySelector('.pilot-chart');
   const errorLine = chart.querySelector('.tracking-error-line');
   const errorBand = chart.querySelector('.tracking-error-band');
-  const outlierTicks = chart.querySelector('.pilot-outliers');
+  const gustShading = chart.querySelector('.pilot-gusts');
   const regionLabels = new Map([...dialog.querySelectorAll('.pilot-region [data-region]')]
     .map(label => [label.dataset.region, label]));
   const upperLabel = chart.querySelector('.tracking-error-upper');
@@ -17,7 +19,6 @@
   const timeLabels = chart.querySelectorAll('.tracking-error-time span');
   const chartWindow = 30;
   const samples = [];
-  const outliers = [];
   const buttons = [...dialog.querySelectorAll('[data-pilot-key]')];
   const keys = new Set();
   const pointers = new Map();
@@ -32,14 +33,15 @@
   launch.hidden = false;
 
   function drawChart(state) {
-    // Mark new outliers at the observation time and sample between them at about 8 Hz.
-    const newOutlier = state.lastOutlierTime > (samples.at(-1)?.time ?? -Infinity);
-    if (newOutlier) outliers.push(state.lastOutlierTime);
-    if (!newOutlier && samples.length && state.time - samples.at(-1).time < 0.125) return;
-    samples.push({ time: state.time, error: state.estimate[1] - state.truth[1], bound: 3 * Math.sqrt(state.variance[1]) });
+    // Keep gust transitions even when they fall between the regular chart samples.
+    const previous = samples.at(-1);
+    if (previous?.gust === state.windGustActive && state.time - previous.time < 0.125) return;
+    samples.push({
+      time: state.time, gust: state.windGustActive,
+      error: state.estimate[0] - state.truth[0], bound: 3 * Math.sqrt(state.variance[0])
+    });
     const start = Math.max(0, state.time - chartWindow);
     while (samples.length > 1 && samples[1].time < start) samples.shift();
-    while (outliers.length && outliers[0] < start) outliers.shift();
     const limit = Math.max(1, Math.ceil(Math.max(...samples.map(p => Math.max(Math.abs(p.error), p.bound)))));
     const x = time => ((time - start) * 664 / chartWindow).toFixed(2);
     const point = (t, metres) => x(t) + ',' + (46 - 45 * metres / limit).toFixed(2);
@@ -48,7 +50,17 @@
     const lower = samples.map(p => point(p.time, -p.bound)).reverse();
     errorLine.setAttribute('d', 'M' + points.join('L'));
     errorBand.setAttribute('d', 'M' + upper.concat(lower).join('L') + 'Z');
-    outlierTicks.setAttribute('d', outliers.map(time => 'M' + x(time) + ' 80V91').join(''));
+    const spans = [];
+    let gustStart = null;
+    for (const sample of samples) {
+      if (sample.gust && gustStart === null) gustStart = Math.max(start, sample.time);
+      if (!sample.gust && gustStart !== null) {
+        spans.push([gustStart, sample.time]);
+        gustStart = null;
+      }
+    }
+    if (gustStart !== null) spans.push([gustStart, state.time]);
+    gustShading.setAttribute('d', spans.map(([from, to]) => 'M' + x(from) + ' 1H' + x(to) + 'V91H' + x(from) + 'Z').join(''));
     upperLabel.textContent = '+' + limit + ' m';
     lowerLabel.textContent = '−' + limit + ' m';
     timeLabels[0].textContent = Math.floor(start) + ' s';
@@ -65,12 +77,14 @@
       activeRegion = state.region;
     }
     const count = state.visible.length;
-    const outlier = state.time - state.lastOutlierTime < 0.75;
+    windNotice.hidden = !state.windGustActive;
+    if (state.windGustActive) {
+      const speed = state.windSpeed.toFixed(1) + ' m/s westward';
+      if (windReading.textContent !== speed) windReading.textContent = speed;
+    }
     const observation = count ? count + (count === 1 ? ' marker in view' : ' markers in view') : 'No markers · dead reckoning';
-    const notice = outlier ? (count ? 'Camera outlier · ' + observation : 'Recent camera outlier') : observation;
-    const message = state.atBoundary ? 'Map edge · steer to continue' : notice;
+    const message = state.atBoundary ? 'Map edge · steer to continue' : observation;
     if (status.textContent !== message) status.textContent = message;
-    status.classList.toggle('is-outlier', outlier && !state.atBoundary);
   }
 
   function held(key) {
@@ -112,7 +126,6 @@
     model = window.createSurveyPilotModel();
     if (!drawScene) drawScene = window.createSurveyScene(scene, { pilot: true, regions: model.regions });
     samples.length = 0;
-    outliers.length = 0;
     render();
     syncFrame();
   }
