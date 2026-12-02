@@ -32,13 +32,13 @@
   <meta name="twitter:image:alt" content="Sohyun Kim, M.S. Student in Mobility at KAIST. Probabilistic state estimation, nonlinear filtering, brain-inspired spatial state estimation, and Bayesian inference for threat assessment.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="styles.css?v=home-news-layout">
-  <link rel="stylesheet" href="position-track.css?v=8">
+  <link rel="stylesheet" href="position-track.css?v=9">
   <link rel="stylesheet" href="guestbook.css">
   <script src="survey-data.js?v=5" defer></script>
-  <script src="survey-scene.js?v=4" defer></script>
+  <script src="survey-scene.js?v=5" defer></script>
   <script src="position-track.js?v=8" defer></script>
-  <script src="survey-pilot-model.js?v=1" defer></script>
-  <script src="survey-pilot.js?v=1" defer></script>
+  <script src="survey-pilot-model.js?v=2" defer></script>
+  <script src="survey-pilot.js?v=2" defer></script>
   <script src="script.js?v=home-news-layout" defer></script>
   <script src="guestbook.js" defer></script>
 </head>
@@ -190,36 +190,39 @@
         <button type="button" class="viewer-close pilot-close" aria-label="Close survey" autofocus>×</button>
       </div>
     </header>
+    <ul class="pilot-region" aria-label="Observation regions">
+      <li data-region="normal">Normal</li>
+      <li data-region="sparse">Sparse markers</li>
+      <li data-region="outliers">Non-Gaussian</li>
+    </ul>
     <svg class="pilot-scene" role="img" aria-label="Survey robot and its estimated path over a 60 by 28 metre seafloor"></svg>
     <div class="pilot-scene-meta">
       <span class="pilot-status"></span>
     </div>
     <div class="pilot-instruments">
-      <div class="pilot-controls" role="group" aria-label="Robot controls">
-        <div class="pilot-pads">
-          <div class="pilot-pad" role="group" aria-label="Steering">
-            <button type="button" data-pilot-key="ArrowLeft" aria-label="Turn left">↶</button>
-            <button type="button" data-pilot-key="ArrowRight" aria-label="Turn right">↷</button>
-          </div>
-          <div class="pilot-pad" role="group" aria-label="Propulsion">
-            <button type="button" data-pilot-key="ArrowDown" aria-label="Reverse">↓</button>
-            <button type="button" data-pilot-key="ArrowUp" aria-label="Forward">↑</button>
-          </div>
+      <div class="pilot-controls" role="group" aria-label="Steering">
+        <div class="pilot-pad">
+          <button type="button" data-pilot-key="ArrowLeft" aria-label="Turn left">↶</button>
+          <button type="button" data-pilot-key="ArrowRight" aria-label="Turn right">↷</button>
         </div>
-        <p>Hold the controls or use the arrow keys.</p>
+        <p>Auto-forward · Hold to steer or use ← / →</p>
       </div>
       <div class="pilot-chart">
         <div class="tracking-error-heading">
           <span class="tracking-error-title">EKF lateral position error</span>
-          <span class="tracking-error-key">±3σ</span>
+          <div class="pilot-chart-keys">
+            <span class="tracking-error-key">±3σ</span>
+            <span class="pilot-outlier-key">Outlier</span>
+          </div>
         </div>
         <div class="tracking-error-chart">
           <div class="tracking-error-scale" aria-hidden="true"><span class="tracking-error-upper"></span><span>0</span><span class="tracking-error-lower"></span></div>
-          <svg class="tracking-error-plot" viewBox="0 0 664 92" preserveAspectRatio="none" role="img" aria-label="Live lateral position error and its three standard deviation bounds in metres">
+          <svg class="tracking-error-plot" viewBox="0 0 664 92" preserveAspectRatio="none" role="img" aria-label="Live lateral position error and its three standard deviation bounds in metres, with ticks for injected outliers">
             <path class="tracking-error-grid" d="M0 1H664 M0 91H664"/>
             <path class="tracking-error-band"/>
             <path class="tracking-error-zero" d="M0 46H664"/>
             <path class="tracking-error-line"/>
+            <path class="pilot-outliers"/>
           </svg>
           <div class="tracking-error-time"><span>0 s</span><span>30 s</span></div>
         </div>

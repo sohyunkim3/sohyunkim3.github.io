@@ -45,7 +45,7 @@ Edit news entries in `news.html` in reverse chronological order. Home displays t
 
 The Home animation uses `position-track.css`, `position-track.js`, `survey-data.js`, and `survey-scene.js`. Its static preview is `assets/survey-still.svg`.
 
-The **Take control** dialog shares the scene renderer. `survey-pilot.js` handles keyboard and touch input and plots the latest 30 seconds of lateral position error. `survey-pilot-model.js` simulates the robot and estimates its horizontal position and heading from noisy odometry and camera observations of mapped seafloor markers using an extended Kalman filter.
+The **Take control** dialog shares the scene renderer. The robot drives forward at a fixed speed and visitors steer left or right. `survey-pilot.js` handles keyboard and touch input and plots the latest 30 seconds of lateral position error and outlier timestamps. `survey-pilot-model.js` estimates the robot's horizontal position and heading from noisy odometry and camera observations using an extended Kalman filter. The robot crosses a normal observation region, a region with few visible landmarks, and a region with a Gaussian mixture in the camera noise. The filter uses the nominal Gaussian measurement covariance throughout.
 
 Publication figures and award images are optional. Entries without images display text only.
 Images can be opened at a larger size by clicking their thumbnails.

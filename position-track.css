@@ -175,10 +175,10 @@
 }
 #survey-pilot::backdrop { background: #162d34a8; }
 body:has(#survey-pilot[open]) { overflow: hidden; }
-.pilot-header, .pilot-scene-meta, .pilot-instruments {
+.pilot-header, .pilot-region, .pilot-scene-meta, .pilot-instruments {
   padding-inline: clamp(14px, 2.6vw, 32px);
 }
-.pilot-header, .pilot-actions, .pilot-scene-meta, .pilot-pads, .pilot-pad {
+.pilot-header, .pilot-actions, .pilot-scene-meta {
   display: flex;
   align-items: center;
 }
@@ -187,17 +187,48 @@ body:has(#survey-pilot[open]) { overflow: hidden; }
 .pilot-actions { gap: 9px; }
 .pilot-reset { min-height: 44px; padding-inline: 8px; border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; font-size: .85rem; }
 .pilot-reset:hover { text-decoration: underline; }
+.pilot-region {
+  display: flex;
+  gap: clamp(6px, 2.5vw, 24px);
+  margin: 0;
+  padding-block: 0 3px;
+  list-style: none;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.2;
+}
+.pilot-region li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 5px;
+  border-bottom: 2px solid transparent;
+}
+.pilot-region li::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--region-color);
+  border-radius: 2px;
+  background: var(--region-fill);
+}
+.pilot-region [data-region="normal"] { --region-color: #467a68; --region-fill: #deeee4; }
+.pilot-region [data-region="sparse"] { --region-color: #5c748b; --region-fill: #e0eaf3; }
+.pilot-region [data-region="outliers"] { --region-color: #a76231; --region-fill: #fae5d4; }
+.pilot-region [aria-current="true"] { border-color: var(--region-color); color: var(--ink); font-weight: 600; }
 .pilot-scene { display: block; width: 100%; height: clamp(230px, 48dvh, 455px); background: #f0f7f5; }
 .pilot-scene-meta { justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; padding-block: 9px; border-bottom: 1px solid var(--line); }
 .pilot-scene-meta .tracking-legend { margin: 0; justify-content: flex-start; }
 .pilot-status { color: var(--accent); font: .73rem/1.5 var(--mono); }
+.pilot-status.is-outlier { color: #8f4b22; }
 .pilot-instruments { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: clamp(18px, 5vw, 75px); padding-block: 16px; }
-.pilot-pads { gap: 20px; }
-.pilot-pad { gap: 4px; }
+.pilot-pad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 12rem); }
 .pilot-pad button {
   display: grid;
   place-items: center;
-  width: 48px;
+  width: 100%;
   height: 48px;
   border: 1px solid #b9cdca;
   border-radius: 6px;
@@ -214,18 +245,22 @@ body:has(#survey-pilot[open]) { overflow: hidden; }
 .pilot-pad button.is-held { background: var(--accent); color: white; }
 .pilot-controls p { margin: 7px 0 0; color: var(--muted); font-size: .75rem; }
 .pilot-chart { min-width: 0; font-size: .75rem; line-height: 1.4; }
+.pilot-chart-keys, .pilot-outlier-key { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pilot-outlier-key::before { content: ''; width: 2px; height: 8px; background: #a76231; }
+.pilot-chart .pilot-outliers { fill: none; stroke: #a76231; stroke-width: 1.5px; }
 @media (max-width: 640px) {
   #survey-pilot { width: calc(100% - 12px); max-height: calc(100dvh - 12px); }
   .pilot-header { padding-block: 5px; }
   .pilot-scene { height: clamp(170px, 34dvh, 300px); }
   .pilot-instruments { grid-template-columns: 1fr; gap: 12px; padding-block: 12px; }
-  .pilot-pads { justify-content: space-between; }
+  .pilot-pad { width: 100%; gap: 12px; }
   .pilot-controls p { text-align: center; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   #survey-pilot { width: calc(100% - 12px); max-height: calc(100dvh - 8px); }
   .pilot-header { padding-block: 0; }
-  .pilot-scene { height: 43dvh; }
+  .pilot-region li { min-height: 24px; }
+  .pilot-scene { height: 38dvh; }
   .pilot-instruments { grid-template-columns: max-content minmax(0, 1fr); padding-block: 5px; }
   .pilot-chart .tracking-error-plot { height: 44px; }
 }

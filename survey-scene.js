@@ -4,6 +4,7 @@
 
   const ns = "http://www.w3.org/2000/svg";
   const tau = 2 * Math.PI;
+  const outlierAccent = "#a76231";
   const floor = (x, y) => window.surveyData.floor(x, y);
   // Project metres to SVG coordinates. The vertical exaggeration separates the
   // vehicle and the ground footprints in the shallow side view.
@@ -33,7 +34,36 @@
     return [x, y, floor(x, y)];
   }
 
-  function drawBed(parent, pilot) {
+  function drawObservationRegions(parent, regions, points) {
+    const yCoordinates = points[0].map(point => point[1]);
+    const front = points.map(column => column[0]);
+    const back = points.map(column => column[column.length - 1]).reverse();
+    const palette = {
+      normal: { fill: "#8ebd9e", opacity: ".10", boundary: "#367a67" },
+      sparse: { fill: "#a1adbc", opacity: ".36", boundary: "#68798c" },
+      outliers: { fill: "#edb677", opacity: ".42", boundary: outlierAccent }
+    };
+
+    // Trace the existing height field so the zone edges sit on the seabed.
+    for (const { id, from, to } of regions) {
+      const left = yCoordinates.map(y => ground(from, y));
+      const right = yCoordinates.map(y => ground(to, y));
+      const inside = ([x]) => x > from && x < to;
+      const outline = [...front.filter(inside), ...right, ...back.filter(inside), ...left.slice().reverse()];
+      const color = palette[id];
+      element(parent, "path", {
+        d: path(outline, true), fill: color.fill, "fill-opacity": color.opacity, "data-survey-region": id
+      });
+      if (from !== front[0][0]) {
+        element(parent, "path", {
+          d: path(left), fill: "none", stroke: color.boundary,
+          "stroke-width": "1.1", "stroke-opacity": ".72", "stroke-dasharray": "3 3"
+        });
+      }
+    }
+  }
+
+  function drawBed(parent, pilot, regions) {
     // Include the complete camera footprints at both ends of the run.
     const [xMin, xMax, yMin, yMax, nx, ny] = pilot
       ? [0, 60, -14, 14, 90, 42]
@@ -101,6 +131,8 @@
       }
       element(parent, "path", { d: outlines.join(""), fill, stroke: "#79a199", "stroke-width": ".75", "stroke-opacity": ".6" });
     });
+
+    if (pilot) drawObservationRegions(parent, regions, points);
 
     const grid = [];
     for (let i = 4; i < nx; i += 6) grid.push(path(points[i]));
@@ -227,12 +259,12 @@
     };
   }
 
-  window.createSurveyScene = (svg, { pilot = false } = {}) => {
+  window.createSurveyScene = (svg, { pilot = false, regions = [] } = {}) => {
     svg.replaceChildren();
     svg.setAttribute("xmlns", ns);
     svg.setAttribute("viewBox", "0 0 664 250");
     const art = element(svg, "g", { "stroke-linejoin": "round", "stroke-linecap": "round" });
-    drawBed(art, pilot);
+    drawBed(art, pilot, regions);
     const follow = pilot ? followVehicle(svg) : null;
     const baseFoot = element(art, "path", { fill: "#438f90", "fill-opacity": ".18", stroke: "#45898a", "stroke-width": "1.35" });
     const markers = element(art, "g");
@@ -268,6 +300,11 @@
       const fixOpacity = fix ? Math.max(0, 1 - state.fixAge / .22) : 0;
       fixRay.setAttribute("d", fixOpacity > 0 ? path([state.truth, ground(...fix)]) : "");
       fixRay.setAttribute("opacity", fixOpacity);
+      if (pilot) {
+        const outlierFix = fixOpacity > 0 && state.fix === state.lastOutlierMarker &&
+          Math.abs(state.time - state.fixAge - state.lastOutlierTime) < 1e-7;
+        fixRay.setAttribute("stroke", outlierFix ? outlierAccent : "#317f7b");
+      }
       truthTrail.setAttribute("d", path(state.truthTrail));
       estimateTrail.setAttribute("d", path(state.estimateTrail));
       // In pilot mode depth is known, and the 95% ellipse includes the XY

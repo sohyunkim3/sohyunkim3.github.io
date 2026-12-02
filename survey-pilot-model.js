@@ -5,7 +5,15 @@
   const depthCoordinate = 3.6;
   const focalLength = 260; // pixels, measured from the principal point
   const pixelNoise = 7;
+  const outlierProbability = .18;
+  const outlierPixelNoise = 60;
   const simulationStep = 1 / 30;
+  const forwardSpeed = 2.4; // metres per second
+  const regions = [
+    { id: 'normal', from: 0, to: 22.5 },
+    { id: 'sparse', from: 22.5, to: 36 },
+    { id: 'outliers', from: 36, to: 60 }
+  ];
   const landmarks = [
     [3, -6], [5, 1], [8, -.7], [12, .3], [16, -.5], [20, .8],
     [4, 7], [9, 9], [13, 5], [17, 10], [21, 6],
@@ -38,6 +46,7 @@
     const estimate = [6.18, -.2, .065];
     let covariance = [[.16, 0, 0], [0, .16, 0], [0, 0, .0225]];
     let time = 0, remainder = 0, fix = -1, fixTime = -Infinity;
+    let region, lastOutlierTime = -Infinity, lastOutlierMarker = -1, atBoundary = false;
     let visible = [];
     const nextObservation = landmarks.map(() => -Infinity);
     const truthTrail = [], estimateTrail = [];
@@ -52,18 +61,20 @@
     }
     const xyz = pose => [pose[0], pose[1], depthCoordinate];
 
-    function move(drive, turn) {
+    function move(turn) {
       const yawChange = turn * 1.25 * simulationStep;
       const midYaw = truth[2] + yawChange / 2;
-      const requestedDistance = drive * 2.9 * simulationStep;
+      const requestedDistance = forwardSpeed * simulationStep;
       const dx = requestedDistance * Math.cos(midYaw), dy = requestedDistance * Math.sin(midYaw);
       // The survey boundary stops translation. Odometry senses the distance actually travelled.
       let fraction = 1;
-      if (dx > 0) fraction = Math.min(fraction, (60 - truth[0]) / dx);
-      if (dx < 0) fraction = Math.min(fraction, (0 - truth[0]) / dx);
+      const minX = regions[0].from, maxX = regions[regions.length - 1].to;
+      if (dx > 0) fraction = Math.min(fraction, (maxX - truth[0]) / dx);
+      if (dx < 0) fraction = Math.min(fraction, (minX - truth[0]) / dx);
       if (dy > 0) fraction = Math.min(fraction, (14 - truth[1]) / dy);
       if (dy < 0) fraction = Math.min(fraction, (-14 - truth[1]) / dy);
-      truth[0] = clamp(truth[0] + dx * fraction, 0, 60);
+      atBoundary = fraction < 1;
+      truth[0] = clamp(truth[0] + dx * fraction, minX, maxX);
       truth[1] = clamp(truth[1] + dy * fraction, -14, 14);
       truth[2] = wrap(truth[2] + yawChange);
       return [requestedDistance * fraction, yawChange];
@@ -113,6 +124,8 @@
     }
 
     function observe() {
+      // The two internal boundaries describe where the robot is, independently of camera visibility.
+      region = regions.find(({ to }, i) => truth[0] < to || i === regions.length - 1).id;
       visible = [];
       landmarks.forEach((marker, i) => {
         const { u, v } = camera(truth, marker, seabedZ[i]);
@@ -122,7 +135,15 @@
         }
         visible.push(i);
         if (time + 1e-9 < nextObservation[i]) return;
-        correct(i, u + pixelNoise * normal(), v + pixelNoise * normal());
+        // Draw camera noise from a Gaussian mixture in the outlier region. The EKF
+        // still uses the nominal covariance so its reported uncertainty can be optimistic.
+        const outlier = region === 'outliers' && uniform() < outlierProbability;
+        const noise = outlier ? outlierPixelNoise : pixelNoise;
+        correct(i, u + noise * normal(), v + noise * normal());
+        if (outlier) {
+          lastOutlierTime = time;
+          lastOutlierMarker = i;
+        }
         const due = Number.isFinite(nextObservation[i]) ? nextObservation[i] : time;
         nextObservation[i] = due + .25;
         fix = i;
@@ -142,14 +163,15 @@
     observe();
     saveTrail();
     return {
-      step(dt, drive, turn) {
+      regions,
+      step(dt, turn = 0) {
         if (!Number.isFinite(dt) || dt <= 0) return;
         remainder += dt;
-        const thrust = clamp(drive, -1, 1), steering = clamp(turn, -1, 1);
+        const steering = clamp(turn, -1, 1);
         while (remainder + 1e-10 >= simulationStep) {
           remainder -= simulationStep;
           time = ++tick * simulationStep;
-          const [distance, yawChange] = move(thrust, steering);
+          const [distance, yawChange] = move(steering);
           predict(distance, yawChange);
           observe();
           if (tick % 6 === 0) saveTrail();
@@ -159,6 +181,7 @@
         const variance = [covariance[0][0], covariance[1][1], 0];
         return {
           time, truth: xyz(truth), heading: truth[2], estimate: xyz(estimate),
+          region, lastOutlierTime, lastOutlierMarker, atBoundary,
           covariance, variance, radii: variance.map(value => Math.sqrt(5.991465 * value)),
           landmarks, visible, fix: visible.includes(fix) ? fix : -1, fixAge: time - fixTime,
           truthTrail: [...truthTrail, xyz(truth)], estimateTrail: [...estimateTrail, xyz(estimate)]
