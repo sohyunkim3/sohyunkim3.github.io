@@ -276,7 +276,7 @@ footer span { padding: 0 5px; color: #bac1c5; }
 .publications-intro h1 { margin-bottom: 0; }
 .publications-intro .subtle-link { font-size: .875rem; }
 
-.home-news { padding-block: 28px 0; }
+.home-news { padding-block: 28px 0; border-top: 0; }
 .home-news .section-heading { margin-bottom: 16px; }
 .news-link { font-weight: 600; font-size: .875rem; }
 .news-list { list-style: none; padding: 0; margin: 0 0 48px; border-bottom: 1px solid var(--line); }
