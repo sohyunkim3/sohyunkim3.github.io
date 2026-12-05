@@ -52,10 +52,8 @@
 }
 
 .tracking-error {
-  grid-area: error;
-  justify-self: center;
-  align-self: start;
   width: min(100%, 29.5rem);
+  margin: 18px auto 0;
   color: var(--body);
   font-size: .75rem;
   line-height: 1.4;
@@ -137,7 +135,7 @@
   border: 0;
   padding: 0;
   background: transparent;
-  color: #ac332f;
+  color: #873f34;
   font: inherit;
   cursor: pointer;
 }
@@ -152,7 +150,7 @@
   padding-inline: 5px;
   font-size: .9rem;
   font-weight: 650;
-  text-shadow: 0 0 4px white;
+  text-shadow: 0 0 4px var(--paper);
 }
 .pilot-launch:hover > span { text-decoration: underline; text-underline-offset: 3px; }
 .pilot-launch[hidden] { display: none; }
@@ -183,7 +181,7 @@ body:has(#survey-pilot[open]) { overflow: hidden; }
   align-items: center;
 }
 .pilot-header { justify-content: space-between; gap: 12px; padding-block: 10px; }
-.pilot-header h2 { margin: 0; font: 400 clamp(1.45rem, 3vw, 2rem)/1.1 var(--serif); }
+.pilot-header h2 { margin: 0; font-size: clamp(1.25rem, 2.3vw, 1.6rem); }
 .pilot-actions { gap: 9px; }
 .pilot-reset { min-height: 44px; padding-inline: 8px; border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; font-size: .85rem; }
 .pilot-reset:hover { text-decoration: underline; }

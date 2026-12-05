@@ -30,10 +30,9 @@
   <meta name="twitter:description" content="Probabilistic state estimation, nonlinear filtering, and Bayesian inference. Publications and CV.">
   <meta name="twitter:image" content="https://sohyunkim3.github.io/assets/social-preview.png?v=20261107">
   <meta name="twitter:image:alt" content="Sohyun Kim, M.S. Student in Mobility at KAIST. Probabilistic state estimation, nonlinear filtering, brain-inspired spatial state estimation, and Bayesian inference for threat assessment.">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=home-news-layout">
-  <link rel="stylesheet" href="position-track.css?v=13">
-  <link rel="stylesheet" href="guestbook.css">
+  <link rel="stylesheet" href="styles.css?v=navy-nav">
+  <link rel="stylesheet" href="position-track.css?v=navy-layout">
+  <link rel="stylesheet" href="guestbook.css?v=white-layout">
   <script src="survey-data.js?v=6" defer></script>
   <script src="survey-scene.js?v=7" defer></script>
   <script src="position-track.js?v=9" defer></script>
@@ -57,7 +56,7 @@
     </header>
     <main id="main">
       <section id="about" class="about" aria-labelledby="name">
-        <div class="intro-heading">
+        <div class="home-intro">
           <h1 id="name">Sohyun Kim</h1>
           <div class="profile-identity">
             <img class="profile-portrait" src="assets/profile.png" alt="Portrait of Sohyun Kim" width="551" height="709" fetchpriority="high">
@@ -72,25 +71,29 @@
               </div>
             </div>
           </div>
-        </div>
-        <figure class="tracking-figure" data-start-time="18.4" aria-label="A survey drone estimates its position using ground markers">
-          <div class="survey-preview">
-            <img class="tracking-plot" src="assets/survey-still.svg?v=6" width="664" height="250" alt="A quadcopter flies over a ground marker. Two trails show its actual and estimated flight paths, with a 95% uncertainty region around the estimate.">
-            <button class="pilot-launch" type="button" aria-haspopup="dialog" aria-controls="survey-pilot" hidden><span>Try the flight simulator <span aria-hidden="true">↗</span></span></button>
+          <div class="research-intro">
+            <p>My research focuses on <strong>probabilistic state estimation and nonlinear filtering</strong>, with applications to missile guidance and railway vehicle condition monitoring. My current research interests also include brain-inspired computational models for spatial state estimation.</p>
+            <p>I also work on Bayesian inference for threat assessment in manned-unmanned teaming (MUM-T).</p>
           </div>
-          <button class="tracking-play" type="button" aria-label="Play animation" hidden>
-            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <path d="M5 2.5 13 8 5 13.5Z"/>
-            </svg>
-          </button>
-          <ul class="tracking-legend" aria-label="Survey legend">
-            <li class="key-route">Flight path</li>
-            <li class="key-estimate">Estimate</li>
-            <li class="key-fov">Camera FOV</li>
-            <li class="key-region">95% region</li>
-          </ul>
-        </figure>
-        <div class="research-overview">
+        </div>
+        <div class="home-survey">
+          <figure class="tracking-figure" data-start-time="18.4" aria-label="A survey drone estimates its position using ground markers">
+            <div class="survey-preview">
+              <img class="tracking-plot" src="assets/survey-still.svg?v=6" width="664" height="250" alt="A quadcopter flies over a ground marker. Two trails show its actual and estimated flight paths, with a 95% uncertainty region around the estimate.">
+              <button class="pilot-launch" type="button" aria-haspopup="dialog" aria-controls="survey-pilot" hidden><span>Try the flight simulator <span aria-hidden="true">↗</span></span></button>
+            </div>
+            <button class="tracking-play" type="button" aria-label="Play animation" hidden>
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M5 2.5 13 8 5 13.5Z"/>
+              </svg>
+            </button>
+            <ul class="tracking-legend" aria-label="Survey legend">
+              <li class="key-route">Flight path</li>
+              <li class="key-estimate">Estimate</li>
+              <li class="key-fov">Camera FOV</li>
+              <li class="key-region">95% region</li>
+            </ul>
+          </figure>
           <div class="tracking-error" hidden>
             <div class="tracking-error-heading">
               <span class="tracking-error-title">Lateral position error</span>
@@ -117,10 +120,6 @@
               </svg>
               <div class="tracking-error-time" aria-hidden="true"><span>0</span><span>26</span><span>52 s</span></div>
             </div>
-          </div>
-          <div class="research-intro">
-            <p>My research focuses on <strong>probabilistic state estimation and nonlinear filtering</strong>, with applications to missile guidance and railway vehicle condition monitoring. My current research interests also include brain-inspired computational models for spatial state estimation.</p>
-            <p>I also work on Bayesian inference for threat assessment in manned-unmanned teaming (MUM-T).</p>
           </div>
         </div>
       </section>
