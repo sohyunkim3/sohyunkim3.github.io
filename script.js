@@ -121,6 +121,13 @@ function photoControl(label, symbol, delta) {
   return button;
 }
 
+function linkArrow() {
+  const icon = document.createElement('span');
+  icon.className = 'link-arrow';
+  icon.setAttribute('aria-hidden', 'true');
+  return icon;
+}
+
 function openFigure(event, link, image, title, paper, photos = []) {
   if (!canShowViewer || event?.defaultPrevented) return;
   if (event && link.matches('a') && (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
@@ -146,7 +153,7 @@ function openFigure(event, link, image, title, paper, photos = []) {
     viewerPaperLink.className = 'viewer-paper-link';
     viewerPaperLink.target = '_blank';
     viewerPaperLink.rel = 'noopener';
-    viewerPaperLink.textContent = 'Read paper ↗';
+    viewerPaperLink.append('Read paper', linkArrow());
     viewerPaperLink.hidden = true;
     const trackPaperClick = event => {
       if (event.type === 'click' && event.button !== 0) return;
@@ -183,6 +190,7 @@ function openFigure(event, link, image, title, paper, photos = []) {
     viewerFullFigureLink.className = 'viewer-full-figure-link';
     viewerFullFigureLink.target = '_blank';
     viewerFullFigureLink.rel = 'noopener';
+    viewerFullFigureLink.append('Open full-size figure', linkArrow());
     viewerFigureCaption.append(viewerFullFigureLink);
     figure.append(viewerImage, viewerFigureCaption);
     viewerDetails = document.createElement('section');
@@ -256,7 +264,6 @@ function openFigure(event, link, image, title, paper, photos = []) {
   const abstract = paper?.matches('.publication') ? paper.querySelector('template.publication-abstract') : null;
   const hasAbstract = Boolean(abstract?.content.textContent.trim());
   viewerFullFigureLink.removeAttribute('href');
-  viewerFullFigureLink.textContent = hasAbstract ? 'Open full-size figure ↗' : '';
   viewerFigureCaption.hidden = !hasAbstract;
   if (hasAbstract) viewerFullFigureLink.href = image.src;
   const takeaway = hasAbstract ? abstract.dataset.takeaway?.trim() || '' : '';
@@ -360,7 +367,7 @@ for (const paper of document.querySelectorAll('.publication, .award-list li')) {
   const zoom = document.createElement('span');
   zoom.className = 'figure-zoom';
   zoom.setAttribute('aria-hidden', 'true');
-  zoom.textContent = '↗';
+  zoom.append(linkArrow());
   link.append(image, zoom);
   figure.append(link);
   if (isPublication) paper.append(figure);

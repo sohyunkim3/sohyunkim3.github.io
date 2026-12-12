@@ -31,6 +31,23 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
 h1, h2, h3, h4, p, figure { margin: 0; }
 strong { color: var(--ink); font-weight: 600; }
 img, svg { display: block; max-width: 100%; }
+/* Draw the arrow with the link color, independent of the device's emoji font. */
+.link-arrow {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 8h13M9 2.5 14.5 8 9 13.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  display: inline-block;
+  flex: none;
+  width: .94em;
+  height: .94em;
+  vertical-align: -.1em;
+  background-color: currentColor;
+  -webkit-mask: var(--arrow) center / contain no-repeat;
+  mask: var(--arrow) center / contain no-repeat;
+  transform: rotate(-45deg);
+}
+.arrow-up { transform: rotate(-90deg); }
+.arrow-down { transform: rotate(90deg); }
+.arrow-left { transform: rotate(180deg); }
+.viewer-paper-link, .viewer-full-figure-link { gap: .32em; }
 .page { width: min(1060px, calc(100% - 80px)); margin: 0 auto; }
 .demo-return {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
@@ -209,7 +226,7 @@ body.figure-is-open { overflow: hidden; }
 .award-list p { font-size: 12px; color: var(--muted); }
 footer { border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; padding: 24px 0 32px; color: var(--muted); font-size: 12px; }
 footer a { color: var(--muted); }
-footer span { padding: 0 5px; color: #bac1c5; }
+footer p > span { padding: 0 5px; color: #bac1c5; }
 @media (max-width: 760px) {
   .page { width: calc(100% - 40px); }
   .section { padding-block: 32px 36px; }
