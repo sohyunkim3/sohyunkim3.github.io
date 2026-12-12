@@ -226,6 +226,11 @@ body.figure-is-open { overflow: hidden; }
 footer { border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; padding: 24px 0 32px; color: var(--muted); font-size: 12px; }
 footer a { color: var(--muted); }
 footer p > span { padding: 0 5px; color: #bac1c5; }
+.contact-footer { align-items: baseline; flex-wrap: wrap; }
+@media (min-width: 761px) {
+  .contact-footer .affiliation p { display: inline; }
+  .contact-footer .affiliation p + p::before { content: " · "; padding-inline: 4px; }
+}
 @media (max-width: 760px) {
   .page { width: calc(100% - 40px); }
   .section { padding-block: 32px 36px; }

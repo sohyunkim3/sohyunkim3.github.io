@@ -16,7 +16,6 @@
   const paper=document.getElementById('paper'),skip=document.querySelector('.skip-link');
   const homeTitle=document.title;
   const detailURL=()=>location.hash==='#wheelset'||location.hash==='#paper';
-  const footer=document.querySelector('body > footer');
   const homeTab=document.querySelector('nav a[href="index.html"]');
   const papersTab=document.querySelector('nav a[href="publications.html"]');
   const inputs=[...home.querySelectorAll('.sk-inputs button')];
@@ -267,7 +266,6 @@
   const paperEntry=()=>detail && new URLSearchParams(location.search).get('from')==='publications';
   function navigation(){
     const fromPaper=paperEntry();
-    footer.hidden=detail;
     paper.hidden=study.hidden=!detail;
     skip.href=detail?'#wheelset':'#main';
     document.title=detail?'Wheelset estimation | Sohyun Kim':homeTitle;

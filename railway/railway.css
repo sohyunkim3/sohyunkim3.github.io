@@ -8,9 +8,6 @@
 }
 .home .rail-fallback { width: 100%; height: auto; }
 .home { background: var(--rail-paper); }
-.home footer { align-items: baseline; flex-wrap: wrap; }
-.home .affiliation p { display: inline; }
-.home .affiliation p + p::before { content: " · "; padding-inline: 4px; }
 .home .research { padding: 28px var(--gutter); }
 .home .research h1 {
   font-size: clamp(20px, 1.95vw, 28px);
@@ -76,8 +73,6 @@
   }
   .home .research h1 { font-size: clamp(17px, 4.9vw, 22px); margin-bottom: 7px; }
   .home .research-intro { line-height: 1.4; }
-  .home .affiliation p { display: block; }
-  .home .affiliation p + p::before { content: none; }
   #skrail .sk-home.sk-far .rail-bar { top: 84px; bottom: auto; padding-bottom: 0; }
 }
 
