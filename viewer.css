@@ -1,0 +1,91 @@
+/* Article and news actions use the same typography as the original listings. */
+.publication-body h3 a { display: block; width: fit-content; max-width: 100%; }
+.view-publication { margin-inline-start: 20px; }
+.news-open, .about-photo > button {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: zoom-in;
+}
+.news-open:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.about-photo > button { display: block; width: 100%; border-radius: 6px; }
+.about-photo > button:hover img { border-color: var(--accent); }
+.news-open:focus-visible, .about-photo > button:focus-visible, .figure-viewer button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Keep white backgrounds behind the transparent technical drawings. */
+.figure-zoom { color: #29486b; }
+.figure-viewer, .viewer-toolbar, .viewer-toolbar::before, .viewer-toolbar-actions .viewer-paper-link {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.figure-viewer [hidden] { display: none; }
+.figure-viewer::backdrop { background: rgb(9 21 24 / 78%); }
+.viewer-toolbar-actions .viewer-paper-link:hover, .figure-viewer .viewer-close:hover {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.is-publication .viewer-figure { background: var(--soft); border-color: var(--line); }
+.is-publication .viewer-figure img { background: white; }
+.abstract-block { border-color: var(--line); }
+.abstract-block:last-of-type { border-color: var(--accent); }
+.abstract-block:last-of-type .abstract-text strong {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+}
+@media (max-height: 520px) {
+  .figure-viewer .viewer-toolbar, .is-publication .viewer-figure { position: static; }
+  .viewer-toolbar::before { display: none; }
+}
+
+/* Photos have no titles, frames or captions. Controls stay put when aspect ratios change. */
+.figure-viewer.is-photo {
+  width: fit-content;
+  max-width: calc(100vw - 128px);
+  max-height: calc(100dvh - 36px);
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.is-photo .viewer-toolbar, .is-photo .viewer-toolbar-actions { display: contents; }
+.is-photo .viewer-toolbar::before { display: none; }
+.is-photo .viewer-figure img { max-height: calc(100dvh - 36px); }
+.figure-viewer.is-photo button {
+  position: fixed;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #fff;
+  background: rgb(8 21 24 / 55%);
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  font: 26px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.figure-viewer.is-photo button[hidden] { display: none; }
+.figure-viewer.is-photo button:hover { background: rgb(8 21 24 / 90%); }
+.figure-viewer.is-photo button:focus-visible { outline-color: white; }
+.is-photo .viewer-close { right: 12px; top: 12px; }
+.is-photo .viewer-prev, .is-photo .viewer-next { top: calc(50% - 22px); }
+.is-photo .viewer-prev { left: 10px; }
+.is-photo .viewer-next { right: 10px; }
+@media (max-width: 640px) {
+  .figure-viewer.is-photo { max-width: calc(100vw - 16px); }
+  .is-photo .viewer-figure img { max-height: calc(100dvh - 132px); }
+  .is-photo .viewer-prev, .is-photo .viewer-next { top: auto; bottom: 10px; }
+  .is-photo .viewer-prev { left: calc(50% - 55px); }
+  .is-photo .viewer-next { right: calc(50% - 55px); }
+}

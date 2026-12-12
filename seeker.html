@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#f7f4ea">
+  <title>Tracking and reacquisition | Sohyun Kim</title>
+  <meta name="description" content="Watch a miniature hillside walk from two viewpoints. Compare two position estimates as the walker leaves the drone camera’s frame and returns.">
+  <link rel="canonical" href="https://sohyunkim3.github.io/seeker.html">
+  <script src="analytics.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=rail-v2">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="study.css?v=study-4">
+  <link rel="stylesheet" href="censoring/replay.css?v=study-2">
+  <script src="script.js?v=rail-v2" defer></script>
+  <script src="censoring/maquette-drone.js" defer></script>
+  <script src="censoring/walker.js" defer></script>
+  <script src="censoring/hillside.js" defer></script>
+  <script src="censoring/walk-sequence.js" defer></script>
+  <script src="censoring/diorama.js" defer></script>
+  <script src="censoring/replay.js?v=study-1" defer></script>
+</head>
+<body class="replay">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header id="top" tabindex="-1" class="site-header">
+    <a class="site-name" href="index.html">Sohyun Kim</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="publications.html" aria-current="location">Publications</a>
+      <a href="news.html">News</a>
+      <a href="assets/cv.pdf" aria-label="CV (PDF, opens in a new tab)" target="_blank" rel="noopener">CV <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Tracking and reacquisition</h1>
+    <div id="replay-stage">
+      <div class="panorama">
+        <canvas id="race" role="img" aria-label="A person in an orange jacket walks uphill among miniature trees. Lines from a small drone outline its view in teal on the path. The walker steps outside this area, then back in."></canvas>
+        <div class="insets">
+          <figure class="probability">
+            <figcaption><h2>Censoring probability</h2></figcaption>
+            <canvas id="probability" role="img" aria-label="Illustrated censoring probabilities from zero to 100 percent."></canvas>
+            <div class="probability-key">
+              <span class="key standard">TKF <b id="old-p"></b></span>
+              <span class="key proposed">Proposed <b id="new-p"></b></span>
+            </div>
+          </figure>
+          <figure class="feed">
+            <figcaption><h2>Drone camera</h2><span id="in-frame" role="status">In view</span></figcaption>
+            <canvas id="feed" role="img" aria-label="The camera passes a tree. The walker exits on the right, then comes back into view."></canvas>
+          </figure>
+        </div>
+      </div>
+      <div class="replay-body">
+        <div class="transport">
+          <button id="toggle" type="button" aria-label="Pause replay">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5v14M17 5v14"/><path class="play" d="M6 3l14 9-14 9Z"/></svg>
+          </button>
+          <div class="timebar">
+            <input aria-label="Replay position" type="range" id="time" min="0" max="16" step=".01" value="0">
+            <div class="chapters" role="group" aria-label="Jump to a moment">
+              <button type="button" data-seek="2">In view</button>
+              <button type="button" data-seek="7.5">Out of view</button>
+              <button type="button" data-seek="9">Re-entry</button>
+            </div>
+          </div>
+          <button id="restart" aria-label="Replay from the start" title="Replay from the start" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10A8.5 8.5 0 1 1 5 17"/></svg>
+          </button>
+        </div>
+        <figure class="comparison">
+          <figcaption>
+            <div class="plot-title">
+              <h2>Position estimates</h2>
+              <span>Simulated · 640 px frame</span>
+            </div>
+            <div class="readings">
+              <span class="key observed">Frame x <b id="frame-x"></b></span>
+              <span class="key standard">Conventional TKF <b id="old-x"></b></span>
+              <span class="key proposed">Proposed TKF <b id="new-x"></b></span>
+            </div>
+          </figcaption>
+          <canvas id="chart" role="img" aria-label="Horizontal position in pixels over 16 seconds. Dots show the walker's position only when in view. Both predictions coincide until re-entry, when only the proposed TKF returns to the frame."></canvas>
+        </figure>
+        <noscript>Enable JavaScript to play the scene.</noscript>
+        <div class="replay-footer">
+          <a class="demo-return" href="publications.html#seeker"><span aria-hidden="true">←</span> <span>Back to publications</span></a>
+          <a class="study-jump" href="#paper" data-study-jump>About this research <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </div>
+    <article class="study" id="paper" tabindex="-1" aria-labelledby="paper-title" data-paper-slug="adaptive-tobit-kalman-filter">
+      <div class="page">
+        <header class="study-heading">
+          <h2 id="paper-title">Adaptive censoring-probability-based Tobit Kalman filter for tracking maneuvering targets</h2>
+          <div class="study-meta">
+            <div>
+              <p class="authors"><strong>Sohyun Kim</strong>, Hyungbin Kim, and Seokwon Lee</p>
+              <p class="venue">Aerospace Science and Technology <span>· 163:110263 · 2025</span></p>
+            </div>
+            <div class="study-links">
+              <a href="#top" data-study-jump hidden>View demo <span aria-hidden="true">↑</span></a>
+              <a class="paper-original" href="https://doi.org/10.1016/j.ast.2025.110263" target="_blank" rel="noopener">Read paper <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </header>
+        <div class="viewer-takeaway">
+          <span class="viewer-takeaway-label">In brief</span>
+          <p class="viewer-takeaway-text">Adapt censoring probabilities to improve state estimation during target tracking.</p>
+        </div>
+        <div class="study-content">
+          <figure class="study-figure">
+            <a href="publications/journal/adaptive-tobit-kalman-filter/figure.png?v=fig7-20261025" class="study-enlarge" target="_blank" rel="noopener">
+              <img src="publications/journal/adaptive-tobit-kalman-filter/figure.png?v=fig7-20261025" width="1800" height="1614" alt="Look-angle tracking and estimated look-angle error." loading="lazy" decoding="async">
+              <span>Enlarge figure <span aria-hidden="true">↗</span></span>
+            </a>
+          </figure>
+          <div class="study-abstract">
+            <section class="abstract-block">
+              <h3>Overview</h3>
+              <p class="abstract-text">This paper presents guidance filter design for tracking a maneuvering target based on an advanced Tobit Kalman filter (TKF). This method addresses the critical limitations arising from estimation bias under <strong>measurement censoring conditions</strong>. Although the TKF effectively manages state-dependent censoring and resolves saturation issues in semiactive laser seekers, its performance deteriorates during <strong>target maneuvers</strong> owing to inaccuracies in state estimation.</p>
+            </section>
+            <section class="abstract-block">
+              <h3>Approach</h3>
+              <p class="abstract-text">To address this issue, we propose an adaptive approach that <strong>dynamically calculates the censoring probability</strong> based on <strong>state error covariance uncertainty</strong>.</p>
+            </section>
+            <section class="abstract-block">
+              <h3>Findings</h3>
+              <p class="abstract-text">Simulation results demonstrate that the proposed method significantly reduces errors in identifying the <strong>measurement censoring state during reacquisition</strong>, thereby enhancing the estimation accuracy and reliability in challenging tracking scenarios.</p>
+            </section>
+            <p class="abstract-attribution">Published article abstract.</p>
+          </div>
+        </div>
+        <div class="study-end">
+          <a class="demo-return" href="publications.html#seeker"><span aria-hidden="true">←</span> <span>Back to publications</span></a>
+          <a href="#top" data-study-jump>Back to demo <span aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,17 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3KG1H16RN8"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-3KG1H16RN8');
-  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#f7f4ea">
   <title>Publications | Sohyun Kim</title>
   <meta name="description" content="Journal articles, preprints, and conference papers by Sohyun Kim.">
   <link rel="canonical" href="https://sohyunkim3.github.io/publications.html">
@@ -20,23 +13,26 @@
   <meta property="og:description" content="Journal articles, preprints, and conference papers by Sohyun Kim.">
   <meta property="og:url" content="https://sohyunkim3.github.io/publications.html">
   <meta property="og:site_name" content="Sohyun Kim">
-  <meta property="og:image" content="https://sohyunkim3.github.io/assets/social-preview.png?v=20261107">
-  <link rel="stylesheet" href="styles.css?v=navy-nav">
-  <script src="script.js?v=profile-events" defer></script>
+  <meta property="og:image" content="https://sohyunkim3.github.io/assets/social-preview.png?v=railway">
+  <script src="analytics.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=rail-v2">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="study.css?v=study-4">
+  <script src="script.js?v=rail-v2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <header id="top" class="site-header">
+    <a class="site-name" href="index.html">Sohyun Kim</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="publications.html" aria-current="page">Publications</a>
+      <a href="news.html">News</a>
+      <a href="assets/cv.pdf" aria-label="CV (PDF, opens in a new tab)" target="_blank" rel="noopener">CV <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
   <div class="page">
-    <header id="top" class="site-header">
-      <a class="site-name" href="index.html">Sohyun Kim</a>
-      <nav aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="publications.html" aria-current="page">Publications</a>
-        <a href="news.html">News</a>
-        <a href="about.html">About</a>
-        <a href="assets/cv.pdf" target="_blank" rel="noopener">CV <span aria-hidden="true">↗</span></a>
-      </nav>
-    </header>
     <main id="main">
       <section id="publications" class="publications-page" aria-labelledby="publications-title">
         <div class="page-intro publications-intro">
@@ -46,22 +42,20 @@
         <nav class="publication-index" aria-label="Publication categories"><a href="#journal-articles">Journal articles &amp; preprints <span>5</span></a><a href="#conference-papers">Conference <span>2</span></a></nav>
         <section class="publication-group" id="journal-articles" aria-labelledby="journal-heading">
           <h2 class="publication-group-title" id="journal-heading">Journal articles &amp; preprints</h2>
-          <article id="shaping-filter-ekf" class="publication" data-paper-slug="shaping-filter-ekf" data-type="journal" data-image="publications/journal/shaping-filter-ekf/figure.png" data-image-alt="Half-vehicle railway model showing the bogie, wheelsets, suspension, and lateral and yaw coordinates."><div class="publication-meta"><span class="status-tag status-published">Published</span><span class="pub-year">2026</span></div><div class="publication-body"><h3><a href="https://doi.org/10.1080/00423114.2026.2768431" target="_blank" rel="noopener">Shaping-filter augmented constrained EKF for equivalent conicity estimation of railway vehicles</a></h3><p class="paper-summary">Estimating equivalent conicity online for railway vehicle condition monitoring without measured track inputs.</p><p class="authors"><strong>Sohyun Kim</strong>, Geunwoo Lee, and Hyo-Sang Shin</p><p class="venue">Vehicle System Dynamics <span>· Published online 26 November 2026</span></p></div>
-            <template class="publication-abstract" data-takeaway="Estimate railway contact parameters online without measured track inputs.">
-              <section class="abstract-block">
-                <h3>Overview</h3>
-                <p class="abstract-text">Equivalent conicity is a critical indicator of railway vehicle stability and safety. However, facility-based offline measurements fail to capture the progressive degradation of wheel profiles between maintenance intervals, motivating a transition toward <strong>real-time online monitoring</strong>. Conventional approaches often assume known track inputs or fixed creep coefficients, which are practically infeasible or cause steady-state bias due to contact-parameter mismatch.</p>
-              </section>
-              <section class="abstract-block">
-                <h3>Approach</h3>
-                <p class="abstract-text">To address these issues, this paper proposes a <strong>stochastic constrained extended Kalman filter</strong> augmented by a shaping filter to model track irregularities as coloured stochastic processes. By integrating this augmented state modelling with <strong>Fisher information-based constraint scaling</strong>, the proposed filter robustly identifies key contact parameters <strong>without explicit track inputs</strong>.</p>
-              </section>
-              <section class="abstract-block">
-                <h3>Findings</h3>
-                <p class="abstract-text">Crucially, spectral analysis reveals that parameter observability is primarily driven by the vehicle's natural resonance (4–7 Hz) rather than unstable hunting modes, ensuring <strong>reliable estimation during stable operation</strong>. Ultimately, this proposed real-time condition monitoring framework facilitates a reliable transition from periodic maintenance to condition-based maintenance, enhancing operational safety and efficiency.</p>
-              </section>
-              <p class="abstract-attribution">Published article abstract.</p>
-            </template>
+          <article id="shaping-filter-ekf" class="publication has-image has-demo" data-paper-slug="shaping-filter-ekf" data-type="journal">
+            <div id="wheelset" class="publication-meta"><span class="status-tag status-published">Published</span><span class="pub-year">2026</span></div>
+            <div class="publication-body">
+              <h3><a class="study-title-link" href="index.html?from=publications#paper">Shaping-filter augmented constrained EKF for equivalent conicity estimation of railway vehicles</a></h3>
+              <p class="paper-summary">Estimating equivalent conicity online for railway vehicle condition monitoring without measured track inputs.</p>
+              <p class="authors"><strong>Sohyun Kim</strong>, Geunwoo Lee, and Hyo-Sang Shin</p>
+              <p class="venue">Vehicle System Dynamics <span>· Published online 26 November 2026</span></p>
+            </div>
+            <figure class="publication-figure">
+              <a class="demo-preview" href="index.html?from=publications#wheelset" aria-label="Interactive demo for wheelset estimation" style="--preview: url('publications/journal/shaping-filter-ekf/preview.webp')">
+                <span class="preview-art"><img src="publications/journal/shaping-filter-ekf/figure.png" width="1500" height="1000" alt="Half-vehicle railway model showing the bogie, wheelsets, suspension, and lateral and yaw coordinates." loading="lazy" decoding="async"></span>
+                <span class="preview-label">Interactive demo</span>
+              </a>
+            </figure>
           </article>
           <article class="publication" data-paper-slug="aerial-threat-review" data-type="journal"><div class="publication-meta"><span class="status-tag status-preprint">Preprint</span><span class="pub-year">2026</span></div><div class="publication-body"><h3><a href="https://doi.org/10.2139/ssrn.7111691" target="_blank" rel="noopener">Aerial Threat Assessment: A Comprehensive Review of Methodologies, Attributes, and a Novel Validation Framework</a></h3><p class="authors"><strong>Sohyun Kim</strong>, Sukkeun Kim, Jik Hur, and Hyo-Sang Shin</p><p class="venue">SSRN <span>· July 2026</span></p></div></article>
           <article class="publication" data-paper-slug="bayesian-cann" data-type="journal" data-image="publications/journal/bayesian-cann/figure.png?v=b29a927" data-image-alt="Reaction component of the two-dimensional Bayesian continuous attractor neural network."><div class="publication-meta"><span class="status-tag status-revision">Under revision</span><span class="pub-year">2026</span></div><div class="publication-body"><h3><a href="https://doi.org/10.21203/rs.3.rs-9897709/v1" target="_blank" rel="noopener">A Two-Dimensional Bayesian Continuous Attractor Neural Network for Robust Spatial State Estimation</a></h3><p class="paper-summary">Connecting neural field dynamics with Bayesian filtering for robust 2D spatial state estimation.</p><p class="authors"><strong>Sohyun Kim</strong> and Hyo-Sang Shin</p><p class="venue">Research Square <span>· June 2026</span></p></div>
@@ -81,22 +75,20 @@
               <p class="abstract-attribution">Revised manuscript abstract.</p>
             </template>
           </article>
-          <article class="publication" data-paper-slug="adaptive-tobit-kalman-filter" data-type="journal" data-image="publications/journal/adaptive-tobit-kalman-filter/figure.png?v=fig7-20261025" data-image-alt="Look-angle tracking and estimated look-angle error."><div class="publication-meta"><span class="status-tag status-published">Published</span><span class="pub-year">2025</span></div><div class="publication-body"><h3><a href="https://doi.org/10.1016/j.ast.2025.110263" target="_blank" rel="noopener">Adaptive censoring-probability-based Tobit Kalman filter for tracking maneuvering targets</a></h3><p class="paper-summary">Adapting censoring probabilities using estimation uncertainty to improve tracking of maneuvering targets.</p><p class="authors"><strong>Sohyun Kim</strong>, Hyungbin Kim, and Seokwon Lee</p><p class="venue">Aerospace Science and Technology <span>· 163:110263 · 2025</span></p></div>
-            <template class="publication-abstract" data-takeaway="Adapt censoring probabilities to improve state estimation during target tracking.">
-              <section class="abstract-block">
-                <h3>Overview</h3>
-                <p class="abstract-text">This paper presents guidance filter design for tracking a maneuvering target based on an advanced Tobit Kalman filter (TKF). This method addresses the critical limitations arising from estimation bias under <strong>measurement censoring conditions</strong>. Although the TKF effectively manages state-dependent censoring and resolves saturation issues in semiactive laser seekers, its performance deteriorates during <strong>target maneuvers</strong> owing to inaccuracies in state estimation.</p>
-              </section>
-              <section class="abstract-block">
-                <h3>Approach</h3>
-                <p class="abstract-text">To address this issue, we propose an adaptive approach that <strong>dynamically calculates the censoring probability</strong> based on <strong>state error covariance uncertainty</strong>.</p>
-              </section>
-              <section class="abstract-block">
-                <h3>Findings</h3>
-                <p class="abstract-text">Simulation results demonstrate that the proposed method significantly reduces errors in identifying the <strong>measurement censoring state during reacquisition</strong>, thereby enhancing the estimation accuracy and reliability in challenging tracking scenarios.</p>
-              </section>
-              <p class="abstract-attribution">Published article abstract.</p>
-            </template>
+          <article class="publication has-image has-demo" data-paper-slug="adaptive-tobit-kalman-filter" data-type="journal">
+            <div id="seeker" class="publication-meta"><span class="status-tag status-published">Published</span><span class="pub-year">2025</span></div>
+            <div class="publication-body">
+              <h3><a class="study-title-link" href="seeker.html#paper">Adaptive censoring-probability-based Tobit Kalman filter for tracking maneuvering targets</a></h3>
+              <p class="paper-summary">Adapting censoring probabilities using estimation uncertainty to improve tracking of maneuvering targets.</p>
+              <p class="authors"><strong>Sohyun Kim</strong>, Hyungbin Kim, and Seokwon Lee</p>
+              <p class="venue">Aerospace Science and Technology <span>· 163:110263 · 2025</span></p>
+            </div>
+            <figure class="publication-figure">
+              <a class="demo-preview" href="seeker.html" aria-label="Interactive demo for tracking and reacquisition" style="--preview: url('publications/journal/adaptive-tobit-kalman-filter/preview.webp')">
+                <span class="preview-art"><img src="publications/journal/adaptive-tobit-kalman-filter/figure.png?v=fig7-20261025" width="1800" height="1614" alt="Look-angle tracking and estimated look-angle error." loading="lazy" decoding="async"></span>
+                <span class="preview-label">Interactive demo</span>
+              </a>
+            </figure>
           </article>
           <article class="publication" data-paper-slug="lstm-kalman-filter" data-type="journal" data-image="publications/journal/lstm-kalman-filter/figure.png" data-image-alt="Euclidean error comparison of Kalman filtering methods and the KF plus AI estimate."><div class="publication-meta"><span class="status-tag status-published">Published</span><span class="pub-year">2025</span></div><div class="publication-body"><h3><a href="https://doi.org/10.5302/J.ICROS.2025.24.0143" target="_blank" rel="noopener">LSTM-based Kalman Filter Error Compensation for Enhanced Moving Object Tracking</a></h3><p class="paper-summary">Compensating for Kalman filter errors with LSTM predictions to improve tracking during acceleration and turning.</p><p class="authors"><strong>Sohyun Kim</strong>, Jaehoon Choi, Dayeon Jeong, and Seokwon Lee</p><p class="venue">Journal of Institute of Control, Robotics and Systems <span>· 31(1):68–76 · 2025</span></p></div>
             <template class="publication-abstract" data-takeaway="Use an LSTM to compensate for Kalman filter errors instead of directly predicting positions.">

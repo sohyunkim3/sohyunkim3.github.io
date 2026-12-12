@@ -1,0 +1,212 @@
+/* The site header sits over the moving landscape only on Home. */
+@media screen {
+  .home .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+  }
+}
+.home .rail-fallback { width: 100%; height: auto; }
+.home { background: var(--rail-paper); }
+.home footer { align-items: baseline; flex-wrap: wrap; }
+.home .affiliation p { display: inline; }
+.home .affiliation p + p::before { content: " · "; padding-inline: 4px; }
+.home .research { padding: 28px var(--gutter); }
+.home .research h1 {
+  font-size: clamp(20px, 1.95vw, 28px);
+  line-height: 1.22;
+  letter-spacing: -.035em;
+  margin: 0 0 9px;
+}
+.home .research-intro {
+  font-size: clamp(14px, 1.19vw, 17px);
+  line-height: 1.46;
+  letter-spacing: -.005em;
+  max-width: none;
+}
+
+/* Give the drawing and the introduction the same grid cell. Larger text can
+   grow the stage, while the top of the train stays clear of the copy. */
+@media screen {
+  .home #main {
+    --stage: clamp(570px, min(100svh, 83vw), 1120px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    isolation: isolate;
+    overflow: clip;
+  }
+  #skrail { grid-area: 1 / 1; min-height: var(--stage); }
+  #skrail:not([hidden]) ~ .research {
+    grid-area: 1 / 1;
+    align-self: end;
+    position: relative;
+    isolation: isolate;
+    width: min(48vw, 640px);
+    margin: calc(var(--stage) * .60) 0 clamp(22px, 3.6svh, 48px) var(--gutter);
+    padding: 0;
+  }
+  /* Soften the moving scenery only behind the text, with no panel edge. */
+  #skrail:not([hidden]) ~ .research::before {
+    content: "";
+    position: absolute;
+    inset: -90px -13vw -60px calc(0px - var(--gutter));
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--rail-paper) 94%, transparent) 92px, var(--rail-paper));
+    mask-image: linear-gradient(to left, transparent, black 13vw);
+  }
+  #skrail:has(.sk-home:not(.sk-far)) ~ .research { opacity: 0; visibility: hidden; }
+  #skrail .sk-far .rail-bar { justify-content: flex-end; }
+  #skrail .rail-bar, #skrail .sk-inspect { z-index: 2; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  #skrail ~ .research { transition: opacity .18s, visibility .18s; }
+  #skrail:has(.sk-far) ~ .research { transition-delay: .48s; }
+}
+@media screen and (max-width: 680px) {
+  .home #main { --stage: clamp(664px, 100svh, 980px); }
+  #skrail:not([hidden]) ~ .research {
+    width: auto;
+    margin: calc(var(--stage) * .73) var(--gutter) 20px;
+  }
+  #skrail:not([hidden]) ~ .research::before {
+    inset: -60px calc(0px - var(--gutter)) -25px;
+    background: linear-gradient(transparent, var(--rail-paper) 64px);
+    mask-image: none;
+  }
+  .home .research h1 { font-size: clamp(17px, 4.9vw, 22px); margin-bottom: 7px; }
+  .home .research-intro { line-height: 1.4; }
+  .home .affiliation p { display: block; }
+  .home .affiliation p + p::before { content: none; }
+  #skrail .sk-home.sk-far .rail-bar { top: 84px; bottom: auto; padding-bottom: 0; }
+}
+
+/* All measurements used by the two canvases are relative to this stage. */
+  #skrail {container-type:inline-size; width:100%}
+  #skrail .sk-home {
+    --paper:var(--rail-paper);--teal:var(--accent);
+    --edge:clamp(18px,3.6cqw,46px);
+    --sub:color-mix(in srgb,var(--ink) 79%,var(--paper));
+    color:var(--ink);background:var(--paper);overflow:hidden;
+    position:relative;width:100%;height:100%;
+    font:400 clamp(13px,1.5cqw,17px)/1.25 "Segoe UI",Arial,sans-serif;letter-spacing:-.016em;
+    text-align:left;
+  }
+  #skrail :where(.sk-home) button {
+    padding:0;background:none;border:0;margin:0;color:inherit;font:inherit;border-radius:0;
+    box-shadow:none;text-align:inherit;letter-spacing:inherit;touch-action:manipulation;color-scheme:inherit;
+    white-space:nowrap;min-width:0
+  }
+  #skrail .sk-home [hidden]{display:none!important}
+  #skrail .sk-picture {position:absolute;inset:0;width:100%;height:100%;display:block;cursor:zoom-out}
+  #skrail .sk-far .sk-picture{cursor:zoom-in}
+  #skrail .sk-home .sk-inspect {
+    position:absolute;left:69%;top:73%;transform:translateX(-50%);display:flex;
+    gap:9px;align-items:center;padding:0 19px;min-height:46px;width:max-content;
+    border-radius:30px;color:var(--paper);background:var(--ink);
+    letter-spacing:-.012em;font:500 clamp(14px,1.6cqw,18px)/1.1 "Segoe UI",Arial,sans-serif;
+    box-shadow:0 4px 14px #102c3029,0 0 0 2px var(--paper);
+  }
+  #skrail .sk-home .sk-inspect:hover {background:var(--amber)}
+  #skrail .sk-home .sk-inspect svg {width:20px;height:20px;stroke-width:2}
+  #skrail .sk-home:not(.sk-far) .sk-inspect {display:none}
+  #skrail canvas {display:block;width:100%;height:100%;background:none}
+  #skrail .rail-bar {position:absolute;left:0;right:0;display:flex;align-items:center;
+    justify-content:space-between;gap:clamp(14px,2.5cqw,30px);pointer-events:none;padding-inline:var(--edge)}
+  #skrail .sk-home .rail-bar button {
+    min-height:40px;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+  #skrail .rail-bar button:hover {text-decoration:underline;text-underline-offset:5px}
+  #skrail .rail-bar {bottom:0;padding-bottom:clamp(10px,1.7cqw,21px);font-size:clamp(12px,1.47cqw,16px)}
+  #skrail .rail-bar .sk-motion {min-width:44px;margin-right:-12px}
+  #skrail .sk-home button span:not([hidden]) {display:inline-flex;align-items:center}
+  #skrail .sk-picture:focus-visible {outline-offset:-5px}
+  #skrail .sk-home button svg {width:16px;height:16px;stroke-width:1.8px}
+  #skrail .sk-motion svg {stroke-width:2.5px}
+  #skrail .sk-home .sk-motion {min-height:44px}
+  #skrail .sk-home:not(.sk-far) .rail-bar {
+    inset-inline:var(--edge);border-top:1px solid var(--line);
+    padding:clamp(4px, .55cqw, 8px) 0 clamp(4px, 1.1cqw, 16px);
+  }
+  #skrail .sk-lab {position:absolute;inset:0;pointer-events:none}
+  #skrail .sk-master {position:absolute;left:var(--edge);top:18.5%;transform:translateY(-50%);
+    display:flex;align-items:center;justify-content:space-between;gap:12px}
+  #skrail .sk-master .sk-on {display:flex;align-items:center;justify-content:center;
+    height:44px;padding:0 clamp(12px,1.5cqw,18px);gap:7px;border-radius:24px;
+    color:var(--paper);background:var(--teal);font-weight:500;font-size:clamp(13px,1.55cqw,17px);
+    pointer-events:auto;box-shadow:0 3px 10px color-mix(in srgb,var(--ink) 9%,transparent)}
+  #skrail .sk-master .sk-on:hover {background:var(--ink)}
+  #skrail .sk-master, #skrail .sk-trace, #skrail .sk-output {pointer-events:auto}
+  #skrail .sk-count{display:none;font-size:12px;color:var(--sub)}
+  #skrail .sk-inputs button {position:absolute;left:var(--edge);transform:translateY(-50%);
+    display:flex;flex-direction:column;justify-content:center;align-items:start;min-height:44px;
+    padding:0;pointer-events:auto}
+  #skrail .sk-inputs button:nth-child(1){top:30.5%}
+  #skrail .sk-inputs button:nth-child(2){top:42.75%}
+  #skrail .sk-inputs button:nth-child(3){top:55%}
+  #skrail .sk-inputs b,#skrail .sk-output b{font:500 clamp(14px,1.8cqw,21px)/1.23 "Segoe UI",Arial,sans-serif;
+    letter-spacing:-.025em;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  #skrail .sk-inputs b{--sw:clamp(29px,3.6cqw,38px);--sh:calc(var(--sw)*.565);position:relative;
+    padding-left:calc(var(--sw) + 8px);min-height:var(--sh)}
+  #skrail .sk-inputs b:before,#skrail .sk-inputs b:after{position:absolute;top:50%;
+    content:"";left:0;border-radius:24px;transform:translateY(-50%)}
+  #skrail .sk-inputs b:before{width:var(--sw);height:var(--sh);background:var(--teal)}
+  #skrail .sk-inputs b:after{width:calc(var(--sh) - 5px);height:calc(var(--sh) - 5px);
+    background:var(--paper);left:calc(var(--sw) - var(--sh) + 2.5px)}
+  #skrail .sk-inputs button[aria-checked="false"] b:before{background:color-mix(in srgb,var(--ink) 48%,var(--paper))}
+  #skrail .sk-inputs button[aria-checked="false"] b:after{left:2.5px}
+  #skrail .sk-inputs button[aria-checked="false"] span{opacity:.72}
+  @media(prefers-reduced-motion:no-preference){
+    #skrail .sk-inputs b:after{transition:left .15s ease-out}
+    #skrail .sk-inputs b:before{transition:background-color .15s}
+  }
+  #skrail .sk-inputs button:hover b{text-decoration:underline;text-underline-offset:4px}
+  #skrail .sk-inputs span,#skrail .sk-output>span,#skrail .sk-output small{
+    color:var(--sub);font-size:clamp(11px,1.35cqw,15px);letter-spacing:-.01em;line-height:1.36}
+  #skrail .sk-output{position:absolute;top:36%;right:var(--edge);transform:translateY(-50%);width:19.5%;
+    text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #skrail .sk-output b {justify-content:center}
+  #skrail .sk-output canvas{height:clamp(55px,7.5cqw,92px);margin:3px 0}
+  #skrail .sk-number {font-size:clamp(17px,2.45cqw,30px);line-height:1.3;letter-spacing:-.035em;color:var(--amber);margin-top:4px;font-weight:500}
+  #skrail .sk-notice {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #skrail .sk-trace{position:absolute;top:65%;bottom:clamp(60px,7.7cqw,90px);
+    left:var(--edge);right:var(--edge);display:flex;flex-direction:column;gap:5px}
+  #skrail .sk-trace canvas{flex:1 1 0;min-height:0;height:0}
+  #skrail .sk-key {display:flex;gap:clamp(10px,2.1cqw,26px);align-items:center;
+    font-size:clamp(12px,1.45cqw,16px);letter-spacing:-.012em}
+  #skrail .sk-key span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+  #skrail .sk-series:before,#skrail .sk-range:before{content:"";width:22px;background:var(--amber);height:2px}
+  #skrail .sk-range:before{height:10px;opacity:.26}
+  #skrail .sk-turn{margin-left:auto;justify-content:flex-end;color:var(--sub)}
+  @media screen and (max-width:680px){
+    #skrail .sk-home .sk-inspect {left:64%;top:66%}
+  }
+  @container (max-width:660px){
+    #skrail .sk-master{top:84px;right:var(--edge);transform:none}
+    #skrail .sk-master .sk-on{height:42px;padding:0 16px}
+    #skrail .sk-count{display:block}
+    #skrail .sk-inputs{position:absolute;top:20%;left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;gap:2px}
+    #skrail .sk-inputs button {position:static;transform:none;justify-content:flex-start}
+    #skrail .sk-inputs span {font-size:11px;line-height:1.15}
+    #skrail .sk-inputs b{font-size:13px;--sw:clamp(23px,6.8cqw,31px);padding-left:calc(var(--sw) + 5px)}
+    #skrail .sk-output {top:auto;bottom:32.5%;left:var(--edge);right:var(--edge);
+      width:auto;transform:none;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:left}
+    #skrail .sk-output b {justify-content:start;margin-bottom:0}
+    #skrail .sk-output canvas {grid-column:2;grid-row:1/4;height:48px;margin:0}
+    #skrail .sk-output small{grid-column:2;grid-row:4;text-align:center}
+    #skrail .sk-output .sk-number{margin-top:0;grid-row:3/5;grid-column:1}
+    #skrail .rail-bar {gap:clamp(9px,3.8cqw,22px);font-size:12px}
+    #skrail .rail-bar .sk-motion {margin-right:-9px}
+    #skrail .rail-bar button{gap:4px}
+    #skrail .sk-trace{top:70.8%;bottom:57px}
+  }
+  @container (max-width:420px){
+    #skrail .sk-home .sk-inspect {left:60%;top:63%}
+    #skrail .sk-key span{gap:4px}
+    #skrail .sk-series:before,#skrail .sk-range:before{width:15px}
+    #skrail .sk-inputs b{font-size:clamp(12px,3.45cqw,13px)}
+    #skrail .sk-inputs span {max-width:min(27cqw,92px);white-space:normal}
+    #skrail .sk-inputs button {max-width:28cqw}
+  }
+  @media(pointer:coarse){
+    #skrail .rail-bar button {min-height:44px;min-width:44px}
+  }

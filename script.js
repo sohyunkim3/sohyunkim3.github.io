@@ -28,14 +28,13 @@ function trackContentClick(event) {
     return;
   }
 
-  const publication = link.closest('.publication[data-paper-slug]');
+  const publication = link.closest('.publication[data-paper-slug], .study[data-paper-slug]');
   const paperSlug = publication?.dataset.paperSlug;
-  if (!paperSlug) return;
+  if (!paperSlug || link.matches('.study-title-link')) return;
 
-  if (link.matches('.publication-body h3 a')) {
-    sendSiteEvent('publication_click', { paper_slug: paperSlug });
-  } else if (link.matches('.figure-link')) {
-    sendSiteEvent('figure_open', { paper_slug: paperSlug });
+  if (link.matches('.figure-link, .publication-body h3 a, .paper-original')) {
+    const viewing = event.defaultPrevented || (link.matches('.figure-link') && !publication.querySelector('.publication-body h3 a'));
+    sendSiteEvent(viewing ? 'figure_open' : 'publication_click', { paper_slug: paperSlug });
   }
 }
 
@@ -70,12 +69,13 @@ function updateNewsBadges() {
 }
 
 // Follow Home bookmarks from the former single-page site.
-if (document.querySelector('[data-news-preview]')) {
+if (document.body.matches('.home')) {
   const oldSections = new Map([
     ['#publications', 'publications.html'],
     ['#journal-articles', 'publications.html'],
     ['#conference-papers', 'publications.html'],
-    ['#background', 'about.html']
+    ['#background', 'about.html'],
+    ['#news', 'news.html']
   ]);
   const { hash, search } = window.location;
   const page = oldSections.get(hash);
@@ -96,11 +96,35 @@ let viewerAbstractHeading;
 let viewerAbstract;
 let viewerPaperLink;
 let lastFigureLink;
+let gallery = [];
+let photoIndex = 0;
+let previousPhoto, nextPhoto;
+const canShowViewer = typeof HTMLDialogElement !== 'undefined' && !!HTMLDialogElement.prototype.showModal;
 
-function openFigure(event, link, image, title, paper) {
-  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  if (!('HTMLDialogElement' in window) || typeof HTMLDialogElement.prototype.showModal !== 'function') return;
-  event.preventDefault();
+function changePhoto(delta) {
+  if (!gallery.length) return;
+  photoIndex = (photoIndex + delta + gallery.length) % gallery.length;
+  const image = gallery[photoIndex];
+  viewerImage.alt = image.alt;
+  viewerImage.src = image.src;
+  const position = gallery.length > 1 ? `Photo ${photoIndex+1} of ${gallery.length}. ` : '';
+  figureViewer.setAttribute('aria-label', position + (image.alt || 'Photo'));
+}
+
+function photoControl(label, symbol, delta) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = delta < 0 ? 'viewer-prev' : 'viewer-next';
+  button.setAttribute('aria-label', label);
+  button.textContent = symbol;
+  button.addEventListener('click', () => changePhoto(delta));
+  return button;
+}
+
+function openFigure(event, link, image, title, paper, photos = []) {
+  if (!canShowViewer || event?.defaultPrevented) return;
+  if (event && link.matches('a') && (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+  event?.preventDefault();
 
   if (!figureViewer) {
     figureViewer = document.createElement('dialog');
@@ -159,7 +183,6 @@ function openFigure(event, link, image, title, paper) {
     viewerFullFigureLink.className = 'viewer-full-figure-link';
     viewerFullFigureLink.target = '_blank';
     viewerFullFigureLink.rel = 'noopener';
-    viewerFullFigureLink.textContent = 'Open full-size figure ↗';
     viewerFigureCaption.append(viewerFullFigureLink);
     figure.append(viewerImage, viewerFigureCaption);
     viewerDetails = document.createElement('section');
@@ -173,8 +196,17 @@ function openFigure(event, link, image, title, paper) {
     viewerAbstract.className = 'viewer-abstract';
     viewerDetails.append(viewerAbstractHeading, viewerAbstract);
     content.append(figure, viewerDetails);
-    figureViewer.append(toolbar, viewerTakeaway, content);
+    previousPhoto = photoControl('Previous photo', '‹', -1);
+    nextPhoto = photoControl('Next photo', '›', 1);
+    figureViewer.append(toolbar, viewerTakeaway, content, previousPhoto, nextPhoto);
     document.body.append(figureViewer);
+
+    figureViewer.addEventListener('keydown', key => {
+      if (gallery.length < 2 || key.altKey || key.ctrlKey || key.metaKey) return;
+      if (key.key !== 'ArrowRight' && key.key !== 'ArrowLeft') return;
+      key.preventDefault();
+      changePhoto(key.key === 'ArrowRight' ? 1 : -1);
+    });
 
     figureViewer.addEventListener('click', click => {
       const bounds = figureViewer.getBoundingClientRect();
@@ -199,19 +231,32 @@ function openFigure(event, link, image, title, paper) {
       viewerPaperLink.removeAttribute('href');
       delete viewerPaperLink.dataset.paperSlug;
       viewerPaperLink.hidden = true;
-      figureViewer.classList.remove('is-publication');
+      gallery = [];
+      figureViewer.classList.remove('is-publication', 'is-photo');
       if (document.activeElement === document.body) lastFigureLink?.focus({ preventScroll: true });
     });
   }
 
   lastFigureLink = link;
-  viewerTitle.textContent = title || 'News photo';
+  gallery = photos;
+  figureViewer.classList.toggle('is-photo', gallery.length > 0);
+  previousPhoto.hidden = nextPhoto.hidden = gallery.length < 2;
+  viewerTitle.textContent = title || '';
   viewerTitle.hidden = !title;
-  viewerImage.src = image.src;
-  viewerImage.alt = image.alt;
+  if (gallery.length) {
+    figureViewer.removeAttribute('aria-labelledby');
+    photoIndex = gallery.indexOf(image);
+    changePhoto(0);
+  } else {
+    figureViewer.removeAttribute('aria-label');
+    figureViewer.setAttribute('aria-labelledby','figure-viewer-title');
+    viewerImage.src = image.src;
+    viewerImage.alt = image.alt;
+  }
   const abstract = paper?.matches('.publication') ? paper.querySelector('template.publication-abstract') : null;
   const hasAbstract = Boolean(abstract?.content.textContent.trim());
   viewerFullFigureLink.removeAttribute('href');
+  viewerFullFigureLink.textContent = hasAbstract ? 'Open full-size figure ↗' : '';
   viewerFigureCaption.hidden = !hasAbstract;
   if (hasAbstract) viewerFullFigureLink.href = image.src;
   const takeaway = hasAbstract ? abstract.dataset.takeaway?.trim() || '' : '';
@@ -237,6 +282,52 @@ function openFigure(event, link, image, title, paper) {
   document.body.classList.add('figure-is-open');
 }
 
+// Keep bookmarks to sections that moved off the original home page.
+if (document.body.classList.contains('home')) {
+  function followHomeBookmark() {
+    if (location.hash === '#guestbook') location.replace('guestbook.html');
+    if (location.hash === '#news') location.replace('news.html');
+    if (location.hash === '#about') location.replace('about.html');
+  }
+  followHomeBookmark();
+  window.addEventListener('hashchange', followHomeBookmark);
+}
+
+// Only visitors landing on the paper need a pointer to the demo above it.
+const demoShortcut = document.querySelector('.study-links [data-study-jump]');
+if (demoShortcut) {
+  const updateShortcut = () => { demoShortcut.hidden = location.hash !== '#paper'; };
+  updateShortcut();
+  window.addEventListener('hashchange', updateShortcut);
+}
+
+// A paper and its demo share one history entry, including when opened from Home.
+for (const link of document.querySelectorAll('[data-study-jump]')) {
+  link.addEventListener('click', event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(link.hash.slice(1));
+    if (!section || section.hidden) return;
+    history.replaceState(history.state, '', link.hash);
+    event.preventDefault();
+    if (demoShortcut) demoShortcut.hidden = true;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  });
+}
+
+for (const link of document.querySelectorAll('.study-enlarge')) {
+  if (!canShowViewer) continue;
+  const title = document.getElementById('paper-title').textContent;
+  link.setAttribute('aria-haspopup', 'dialog');
+  link.addEventListener('click', event => openFigure(event, link, link.querySelector('img'), title, null));
+}
+
+// Retain the former publication permalink used in older news links.
+if (location.hash === '#shaping-filter-ekf') {
+  const railway = document.querySelector('#shaping-filter-ekf .study-title-link');
+  if (railway) location.replace(railway.href);
+}
+
 for (const paper of document.querySelectorAll('.publication, .award-list li')) {
   const source = paper.dataset.image?.trim();
   if (!source) continue;
@@ -251,6 +342,14 @@ for (const paper of document.querySelectorAll('.publication, .award-list li')) {
   link.target = '_blank';
   link.rel = 'noopener';
   const hasAbstract = isPublication && Boolean(paper.querySelector('template.publication-abstract')?.content.textContent.trim());
+  const heading = paper.querySelector('.publication-body h3 a');
+  if (canShowViewer) link.setAttribute('aria-haspopup', 'dialog');
+  if (hasAbstract && heading && canShowViewer) {
+    // Keep a real DOI for keyboard shortcuts, the context menu and modified clicks.
+    link.href = heading.href;
+    heading.setAttribute('aria-haspopup', 'dialog');
+    heading.addEventListener('click', event => openFigure(event, heading, image, title, paper));
+  }
   const actionLabel = hasAbstract ? 'View figure and abstract' : isPublication ? 'Enlarge figure' : 'View certificate';
   link.setAttribute('aria-label', `${actionLabel}: ${title}`);
   link.title = actionLabel;
@@ -276,107 +375,59 @@ for (const paper of document.querySelectorAll('.publication, .award-list li')) {
     figure.remove();
     paper.classList.remove('has-image');
   }, { once: true });
-  link.addEventListener('click', event => openFigure(event, link, image, title, paper));
+  link.addEventListener('click', event => {
+    if (isPublication) openFigure(event, link, image, title, paper);
+    else openFigure(event, link, image, '', null, [image]);
+  });
   image.src = source;
+  if (hasAbstract && location.hash === '#' + paper.id) {
+    // A direct link from News should open the paper and leave its entry underneath.
+    openFigure(null, heading, image, title, paper);
+  }
 }
 
-function enableNewsPhotos(list) {
-  if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
-  for (const image of list.querySelectorAll('.news-media > img')) {
+// Only images belonging to the current entry participate in its gallery.
+function enablePhotoViewer(container, selector, heading) {
+  const photos = Array.from(container.querySelectorAll(selector));
+  if (!canShowViewer || !photos.length) return;
+  const opener = image => {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-haspopup', 'dialog');
+    button.addEventListener('click', event => openFigure(event, button, image, '', null, photos));
+    return button;
+  };
+  for (const image of photos) {
+    const button = opener(image);
     button.setAttribute('aria-label', `Enlarge image: ${image.alt}`);
     image.replaceWith(button);
     button.append(image);
-    button.addEventListener('click', event => openFigure(event, button, image));
+  }
+  if (heading && !heading.querySelector('a,button')) {
+    const button = opener(photos[0]);
+    button.className = 'news-open';
+    button.append(...heading.childNodes);
+    heading.append(button);
   }
 }
 
-const newsArchiveSelector = 'ol.news-list[data-news-source]';
-const newsPreviewMessage = 'home-news-preview';
-
-function latestNewsEntries(archive) {
-  return Array.from(archive.querySelectorAll(':scope > li.news-entry')).slice(0, 4);
+for (const portrait of document.querySelectorAll('.about-photo')) {
+  enablePhotoViewer(portrait, ':scope > img');
 }
 
-// Local HTML files may have opaque origins. Let the archive read its own
-// markup, and accept a reply only from the particular frame we created.
-function readLocalNews() {
-  return new Promise((resolve, reject) => {
-    const frame = document.createElement('iframe');
-    frame.hidden = true;
-    frame.title = 'Local news source';
-    // A sandbox without its file origin cannot load the archive's sibling
-    // script.js in Chromium. Keep navigation, popups and form submission off.
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
-    frame.src = 'news.html#' + newsPreviewMessage;
-
-    function cleanUp() {
-      clearTimeout(timeout);
-      window.removeEventListener('message', receive);
-      frame.remove();
-    }
-    function receive(event) {
-      if (event.source !== frame.contentWindow || !['null', 'file://'].includes(event.origin)) return;
-      if (event.data?.type !== newsPreviewMessage || typeof event.data.html !== 'string') return;
-      cleanUp();
-      resolve(event.data.html);
-    }
-    const timeout = setTimeout(() => {
-      cleanUp();
-      reject(new Error('Local news unavailable'));
-    }, 5000);
-    window.addEventListener('message', receive);
-    document.body.append(frame);
-  });
-}
-
-async function showLatestNews(preview) {
-  try {
-    let markup;
-    if (location.protocol === 'file:') {
-      markup = await readLocalNews();
-    } else {
-      const response = await fetch('news.html', { mode: 'same-origin' });
-      if (!response.ok) return;
-      markup = await response.text();
-    }
-    // Parsing inside a template prevents offscreen archive images from loading.
-    const template = document.createElement('template');
-    template.innerHTML = markup;
-    const archive = template.content.querySelector(newsArchiveSelector);
-    if (!archive) return;
-    const entries = latestNewsEntries(archive);
-    for (const entry of entries) {
-      const title = entry.querySelector('h2.news-title');
-      if (!title) continue;
-      const heading = document.createElement('h3');
-      heading.className = title.className;
-      heading.append(...title.childNodes);
-      title.replaceWith(heading);
-    }
-    preview.replaceChildren(...entries);
-    enableNewsPhotos(preview);
-    updateNewsBadges();
-    preview.hidden = entries.length === 0;
-  } catch {
-    // The permanent All news link also works without this preview.
+if (document.querySelector('[data-news-source]')) {
+  for (const entry of document.querySelectorAll('.news-entry')) {
+    enablePhotoViewer(entry, '.news-media > img', entry.querySelector('.news-title'));
   }
-}
-
-const archiveNews = document.querySelector(newsArchiveSelector);
-const previewNews = document.querySelector('ol.news-list[data-news-preview]');
-if (archiveNews && location.protocol === 'file:' && window !== parent && location.hash === '#' + newsPreviewMessage) {
-  const latest = archiveNews.cloneNode(false);
-  latest.append(...latestNewsEntries(archiveNews).map(entry => entry.cloneNode(true)));
-  parent.postMessage({ type: newsPreviewMessage, html: latest.outerHTML }, '*');
-} else if (archiveNews || previewNews) {
-  if (archiveNews) {
-    enableNewsPhotos(archiveNews);
-    updateNewsBadges();
+  const railway = document.querySelector('.news-link[href="https://doi.org/10.1080/00423114.2026.2768431"]');
+  if (railway) {
+    const view = document.createElement('a');
+    view.className = 'news-link view-publication';
+    view.href = 'index.html?from=publications#paper';
+    view.textContent = 'View publication';
+    railway.after(view);
   }
-  if (previewNews) showLatestNews(previewNews);
+  updateNewsBadges();
   window.addEventListener('pageshow', updateNewsBadges);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) updateNewsBadges();
