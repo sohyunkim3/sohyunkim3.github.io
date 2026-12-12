@@ -47,7 +47,7 @@ img, svg { display: block; max-width: 100%; }
 .arrow-up { transform: rotate(-90deg); }
 .arrow-down { transform: rotate(90deg); }
 .arrow-left { transform: rotate(180deg); }
-.viewer-paper-link, .viewer-full-figure-link { gap: .32em; }
+.viewer-paper-link { gap: .32em; }
 .page { width: min(1060px, calc(100% - 80px)); margin: 0 auto; }
 .demo-return {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
@@ -181,8 +181,7 @@ h2 { font-size: clamp(1.375rem, 2.2vw, 1.75rem); font-weight: 600; line-height: 
 .viewer-figure img { display: block; width: auto; max-width: 100%; max-height: calc(100dvh - 170px); height: auto; object-fit: contain; margin: 0 auto; }
 .is-publication .viewer-figure { position: sticky; top: 86px; align-self: start; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfc; }
 .is-publication .viewer-figure img { max-height: min(52dvh, 480px); }
-.viewer-figure-caption { margin-top: 12px; font-size: 11px; line-height: 1.6; text-align: center; }
-.viewer-full-figure-link { display: inline-flex; align-items: center; min-height: 44px; }
+.viewer-figure a { display: block; cursor: zoom-in; }
 .viewer-details { min-width: 0; }
 .viewer-details h2 { margin-bottom: 18px; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: -.15px; }
 .viewer-abstract { color: var(--body); font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
@@ -197,7 +196,7 @@ h2 { font-size: clamp(1.375rem, 2.2vw, 1.75rem); font-weight: 600; line-height: 
 .viewer-abstract .abstract-attribution { margin-top: 18px; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .viewer-paper-link { display: inline-flex; align-items: center; min-height: 44px; padding: 7px 14px; margin-top: 18px; border: 1px solid #c7d8dd; border-radius: 5px; background: var(--soft); font-size: 13px; font-weight: 600; }
 .viewer-paper-link:hover { background: #eaf1f3; text-decoration: none; }
-.viewer-details[hidden], .viewer-paper-link[hidden], .viewer-takeaway[hidden], .viewer-figure-caption[hidden] { display: none; }
+.viewer-details[hidden], .viewer-paper-link[hidden], .viewer-takeaway[hidden] { display: none; }
 body.figure-is-open { overflow: hidden; }
 .background-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 58px; margin-top: 29px; }
 .background-columns .group-title { margin-bottom: 23px; }

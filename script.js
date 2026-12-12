@@ -86,8 +86,7 @@ if (document.body.matches('.home')) {
 // images leave the original text-only entry intact.
 let figureViewer;
 let viewerImage;
-let viewerFigureCaption;
-let viewerFullFigureLink;
+let viewerFigure;
 let viewerTitle;
 let viewerTakeaway;
 let viewerTakeawayText;
@@ -180,19 +179,9 @@ function openFigure(event, link, image, title, paper, photos = []) {
 
     const content = document.createElement('div');
     content.className = 'viewer-content';
-    const figure = document.createElement('figure');
-    figure.className = 'viewer-figure';
+    viewerFigure = document.createElement('figure');
+    viewerFigure.className = 'viewer-figure';
     viewerImage = document.createElement('img');
-    viewerFigureCaption = document.createElement('figcaption');
-    viewerFigureCaption.className = 'viewer-figure-caption';
-    viewerFigureCaption.hidden = true;
-    viewerFullFigureLink = document.createElement('a');
-    viewerFullFigureLink.className = 'viewer-full-figure-link';
-    viewerFullFigureLink.target = '_blank';
-    viewerFullFigureLink.rel = 'noopener';
-    viewerFullFigureLink.append('Open full-size figure', linkArrow());
-    viewerFigureCaption.append(viewerFullFigureLink);
-    figure.append(viewerImage, viewerFigureCaption);
     viewerDetails = document.createElement('section');
     viewerDetails.className = 'viewer-details';
     viewerDetails.setAttribute('aria-labelledby', 'viewer-abstract-heading');
@@ -203,7 +192,7 @@ function openFigure(event, link, image, title, paper, photos = []) {
     viewerAbstract = document.createElement('div');
     viewerAbstract.className = 'viewer-abstract';
     viewerDetails.append(viewerAbstractHeading, viewerAbstract);
-    content.append(figure, viewerDetails);
+    content.append(viewerFigure, viewerDetails);
     previousPhoto = photoControl('Previous photo', '‹', -1);
     nextPhoto = photoControl('Next photo', '›', 1);
     figureViewer.append(toolbar, viewerTakeaway, content, previousPhoto, nextPhoto);
@@ -229,8 +218,7 @@ function openFigure(event, link, image, title, paper, photos = []) {
       document.body.classList.remove('figure-is-open');
       viewerImage.removeAttribute('src');
       viewerImage.removeAttribute('alt');
-      viewerFullFigureLink.removeAttribute('href');
-      viewerFigureCaption.hidden = true;
+      viewerFigure.replaceChildren();
       viewerTakeawayText.textContent = '';
       viewerTakeaway.hidden = true;
       viewerAbstract.replaceChildren();
@@ -263,9 +251,17 @@ function openFigure(event, link, image, title, paper, photos = []) {
   }
   const abstract = paper?.matches('.publication') ? paper.querySelector('template.publication-abstract') : null;
   const hasAbstract = Boolean(abstract?.content.textContent.trim());
-  viewerFullFigureLink.removeAttribute('href');
-  viewerFigureCaption.hidden = !hasAbstract;
-  if (hasAbstract) viewerFullFigureLink.href = image.src;
+  if (hasAbstract) {
+    const original = document.createElement('a');
+    original.href = image.src;
+    original.target = '_blank';
+    original.rel = 'noopener';
+    original.setAttribute('aria-label', `Open original image in a new tab: ${image.alt}`);
+    original.append(viewerImage);
+    viewerFigure.replaceChildren(original);
+  } else {
+    viewerFigure.replaceChildren(viewerImage);
+  }
   const takeaway = hasAbstract ? abstract.dataset.takeaway?.trim() || '' : '';
   viewerTakeawayText.textContent = takeaway;
   viewerTakeaway.hidden = !takeaway;
@@ -364,11 +360,14 @@ for (const paper of document.querySelectorAll('.publication, .award-list li')) {
   image.alt = paper.dataset.imageAlt?.trim() || `Figure for ${title}`;
   image.loading = 'lazy';
   image.decoding = 'async';
-  const zoom = document.createElement('span');
-  zoom.className = 'figure-zoom';
-  zoom.setAttribute('aria-hidden', 'true');
-  zoom.append(linkArrow());
-  link.append(image, zoom);
+  link.append(image);
+  if (!isPublication) {
+    const zoom = document.createElement('span');
+    zoom.className = 'figure-zoom';
+    zoom.setAttribute('aria-hidden', 'true');
+    zoom.append(linkArrow());
+    link.append(zoom);
+  }
   figure.append(link);
   if (isPublication) paper.append(figure);
   else paper.prepend(figure);
