@@ -10,16 +10,13 @@ const RailModel = (() => {
     return (phase<13?1:-1)*(.5-.5*Math.cos(Math.PI*a));
   }
   function makeRailEstimator(){
-    // Reduced slow-motion illustration. A known curve profile shifts the
-    // equilibrium. The two states describe vibration about that equilibrium.
-    // All modal gains, sensor noises and units below are illustrative.
+    // Illustrative two-state lateral vibration around a known curve equilibrium.
+    // The simulated vehicle and every estimator use the same process covariance.
     const h=1/64, rate=2.45, damping=.42, decay=Math.exp(-damping*h);
     const a=decay*Math.cos(rate*h), b=decay*Math.sin(rate*h);
-    const Q=2*1.52**2*(1-decay*decay);
-    let seed=51793, elapsed=0, ticks=-18*64;
-    let x=0,v=0,m=0,n=0,P=2.31,C=0,V=2.31,base=0;
+    const Q=2*(1-decay*decay);
+    let seed=51793, elapsed=0, ticks=-18*64, x=0, v=0, base=0;
     const values={car:0,bogie:0,front:0,rear:0,yaw:0,rev:0};
-    const trail=[];
     function normal(){
       let z=-3;
       for(let j=0;j<6;j++){
@@ -28,53 +25,76 @@ const RailModel = (() => {
       }
       return z*Math.SQRT2;
     }
-    // group, two residual gains, noise SD, response to signed curvature.
-    // Lateral acceleration in m/s² and bogie yaw rate in deg/s.
+    // Channel, group bit, two modal gains, noise SD, curvature gain.
+    // Suspension attenuates the carbody response. Bogie yaw complements the
+    // accelerometers. Front wheelset acceleration is most sensitive to x.
+    // These are demo parameters, not measurements from the paper.
     const channels=[
-      ['car',0,-.021,-.010,.025,.17],
-      ['bogie',1,-.074,-.042,.073,.24],
-      ['yaw',1,-.042,.18,.22,1.1],
-      ['front',2,-.196,-.064,.14,.31],
-      ['rear',2,-.156,.125,.18,.28]
+      ['car',   1,-.021,-.010,.028,.17],
+      ['bogie', 2,-.074,-.042,.100,.24],
+      ['yaw',   2,-.042, .180,.135,1.1],
+      ['front', 4,-.196,-.064,.105,.31],
+      ['rear',  4,-.156, .125,.160,.28]
     ];
-    function sample(){
-      const time=ticks*h;
-      return {time,mean:base+m,sigma:Math.sqrt(P),curve:routeAt(time)};
+    const maskOf=on=>(on[0]?1:0)|(on[1]?2:0)|(on[2]?4:0);
+    const state=mask=>({mask,m:0,n:0,P:1,C:0,V:1,trail:[]});
+    // All fixed combinations share the exact same run, including sensor noise.
+    // Keep the live filter separate so a dropout only affects future updates.
+    const fixed=Array.from({length:8},(_,mask)=>state(mask));
+    const live=state(7), filters=[...fixed,live];
+    function predict(f,q){
+      const {m,n,P,C,V}=f;
+      f.m=a*m+b*n;
+      f.n=-b*m+a*n;
+      f.P=a*a*P+2*a*b*C+b*b*V;
+      f.C=(a*a-b*b)*C+a*b*(V-P);
+      f.V=b*b*P-2*a*b*C+a*a*V+q;
+    }
+    function correct(f,u,w,residual,R){
+      const l=f.P*u+f.C*w, r=f.C*u+f.V*w, S=u*l+w*r+R;
+      const innovation=residual-u*f.m-w*f.n;
+      f.m+=l*innovation/S; f.n+=r*innovation/S;
+      f.P-=l*l/S; f.C-=l*r/S; f.V-=r*r/S;
     }
     function step(dt,enabled){
+      live.mask=maskOf(enabled);
       elapsed+=dt;
       while(elapsed>=h){
         elapsed-=h;
         const time=++ticks*h, curve=routeAt(time);
         base+=(2.12*curve-base)*(1-Math.exp(-h/.31));
-        // Use extra process variance at transitions to allow for unmodelled
-        // suspension lag. The filter allows rougher track than the simulated run.
-        const change=Math.abs(curve-routeAt(time-h))/h;
+        const change=abs(curve-routeAt(time-h))/h;
         const q=Q*(1+2*change);
-        [x,v]=[a*x+b*v,-b*x+a*v+.32*Math.sqrt(q)*normal()];
-        [m,n]=[a*m+b*n,-b*m+a*n];
-        [P,C,V]=[a*a*P+2*a*b*C+b*b*V,(a*a-b*b)*C+a*b*(V-P),
-          b*b*P-2*a*b*C+a*a*V+q];
+        [x,v]=[a*x+b*v,-b*x+a*v+Math.sqrt(q)*normal()];
+        for(const f of filters)predict(f,q);
         if(ticks%4)continue;
         values.rev++;
-        for(const [key,group,u,w,noise,gain] of channels){
-          // The simplified observation law is less precise during curve entry and exit.
+        for(const [key,bit,u,w,noise,gain] of channels){
           const sd=noise*(1.30+.70*change);
-          const trend=gain*curve;
-          const z=values[key]=trend+u*x+w*v+sd*normal();
-          if(!enabled[group])continue;
-          const l=P*u+C*w, r=C*u+V*w, S=u*l+w*r+sd*sd;
-          const innovation=z-trend-u*m-w*n;
-          m+=l*innovation/S; n+=r*innovation/S;
-          P-=l*l/S; C-=l*r/S; V-=r*r/S;
+          const residual=u*x+w*v+sd*normal();
+          values[key]=gain*curve+residual;
+          for(const f of filters)if(f.mask&bit)correct(f,u,w,residual,sd*sd);
         }
-        trail.push(sample());
-        if(trail.length>16*15+1)trail.shift();
+        // Report posterior uncertainty at measurement times, never alternate
+        // between a predicted and a corrected covariance on adjacent frames.
+        // Share the plot scale across all eight same-run comparisons.
+        const extent=fixed.reduce((limit,f)=>Math.max(limit,abs(base+f.m)+2*Math.sqrt(f.P)),abs(base+x));
+        for(const f of filters){
+          f.trail.push({time,curve,extent,truth:base+x,mean:base+f.m,sigma:Math.sqrt(f.P),
+            variance:f.P,allVariance:fixed[7].P});
+          if(f.trail.length>16*12+2)f.trail.shift();
+        }
       }
+    }
+    function compare(enabled){
+      // A paused switch selects a complete, time-aligned run. Copy the state
+      // and history so subsequent live changes cannot alter the reference.
+      const source=fixed[maskOf(enabled)];
+      Object.assign(live,source,{trail:source.trail.slice()});
     }
     step(18,[true,true,true]);
     values.rev=0;
-    return {step,read:()=>({...values,...sample(),truth:base+x}),history:()=>trail.slice()};
+    return {step,compare,read:()=>({...values,...live.trail.at(-1)}),history:()=>live.trail.slice()};
   }
   const railway=(()=>{
     const speed=62,period=26*speed;

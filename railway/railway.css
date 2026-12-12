@@ -137,6 +137,10 @@
   #skrail .sk-master .sk-on:hover {background:var(--ink)}
   #skrail .sk-master, #skrail .sk-trace, #skrail .sk-output {pointer-events:auto}
   #skrail .sk-count{display:none;font-size:12px;color:var(--sub)}
+  #skrail .sk-count.comparing{display:block;color:var(--teal);font-weight:500}
+  @container (min-width:661px){
+    #skrail .sk-count.comparing{position:absolute;top:calc(100% + 4px);left:0;right:0;text-align:center}
+  }
   #skrail .sk-inputs button {position:absolute;left:var(--edge);transform:translateY(-50%);
     display:flex;flex-direction:column;justify-content:center;align-items:start;min-height:44px;
     padding:0;pointer-events:auto}
@@ -176,7 +180,15 @@
   #skrail .sk-key span{display:flex;align-items:center;gap:7px;white-space:nowrap}
   #skrail .sk-series:before,#skrail .sk-range:before{content:"";width:22px;background:var(--amber);height:2px}
   #skrail .sk-range:before{height:10px;opacity:.26}
-  #skrail .sk-turn{margin-left:auto;justify-content:flex-end;color:var(--sub)}
+  #skrail .sk-truth:before{content:"";width:22px;border-top:2px dashed var(--teal)}
+  #skrail .sk-variance{margin-left:auto;display:flex;align-items:center;gap:clamp(9px,1.35cqw,18px);
+    color:var(--sub);font-size:clamp(12px,1.35cqw,15px);font-variant-numeric:tabular-nums}
+  #skrail .sk-variance b{font-weight:600;color:var(--ink)}
+  #skrail .sk-variance .sk-ratio{color:var(--teal)}
+  #skrail .sk-variance .sk-ratio.higher{color:var(--amber)}
+  @container (min-width:661px){
+    #skrail .sk-variance span+span{padding-left:clamp(9px,1.35cqw,18px);border-left:1px solid var(--line)}
+  }
   @media screen and (max-width:680px){
     #skrail .sk-home .sk-inspect {left:64%;top:66%}
   }
@@ -197,12 +209,15 @@
     #skrail .rail-bar {gap:clamp(9px,3.8cqw,22px);font-size:12px}
     #skrail .rail-bar .sk-motion {margin-right:-9px}
     #skrail .rail-bar button{gap:4px}
-    #skrail .sk-trace{top:70.8%;bottom:57px}
+    #skrail .sk-trace{top:69.4%;bottom:57px}
+    #skrail .sk-key{flex-wrap:wrap;gap:6px 10px;justify-content:space-between}
+    #skrail .sk-variance{width:100%;justify-content:space-between;gap:4px;
+      font-size:clamp(11px,3cqw,13px);order:-1}
   }
   @container (max-width:420px){
     #skrail .sk-home .sk-inspect {left:60%;top:63%}
     #skrail .sk-key span{gap:4px}
-    #skrail .sk-series:before,#skrail .sk-range:before{width:15px}
+    #skrail .sk-series:before,#skrail .sk-range:before,#skrail .sk-truth:before{width:15px}
     #skrail .sk-inputs b{font-size:clamp(12px,3.45cqw,13px)}
     #skrail .sk-inputs span {max-width:min(27cqw,92px);white-space:normal}
     #skrail .sk-inputs button {max-width:28cqw}

@@ -28,10 +28,10 @@
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="study.css?v=arrows-1">
   <script src="script.js?v=arrows-1" defer></script>
-  <link rel="stylesheet" href="railway/railway.css?v=demo-nav-2">
-  <script src="railway/model.js" defer></script>
+  <link rel="stylesheet" href="railway/railway.css?v=sensors-1">
+  <script src="railway/model.js?v=sensors-1" defer></script>
   <script src="railway/scene.js?v=demo-nav-2" defer></script>
-  <script src="railway/controls.js?v=study-1" defer></script>
+  <script src="railway/controls.js?v=sensors-1" defer></script>
 </head>
 <body class="home">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -81,11 +81,15 @@
           </div>
           <div class="sk-trace">
             <div class="sk-key">
-              <span class="sk-series">Lateral offset (mm)</span>
+              <span class="sk-series">Estimate (mm)</span>
               <span class="sk-range">±2σ</span>
-              <span class="sk-turn">Right curve</span>
+              <span class="sk-truth">Simulated truth</span>
+              <div class="sk-variance">
+                <span>Error variance <b class="sk-p"></b></span>
+                <span><b class="sk-ratio"></b> vs all sensors</span>
+              </div>
             </div>
-            <canvas role="img" aria-label="Simulated lateral offset estimate for the leading wheelset over the past 12 seconds. Shading shows two standard deviations above and below the estimate. The track direction is shown above the trace."></canvas>
+            <canvas role="img" aria-label="Leading wheelset lateral offset over 12 seconds. The dashed line is the simulated position. Shading shows two standard deviations around the estimate. Error variance is compared with all sensors at the same instant. Pause to compare sensor combinations on the same run."></canvas>
           </div>
         </div>
         <div class="rail-bar">

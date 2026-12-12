@@ -8,7 +8,8 @@
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
   const home=root.querySelector('.sk-home'),get=s=>home.querySelector(s);
   const scene=get('.sk-picture'), canvas=scene.querySelector('canvas'),ctx=canvas.getContext('2d');
-  const inspect=get('.sk-inspect'),trace=get('.sk-trace canvas'),pen=trace.getContext('2d'),turn=get('.sk-turn');
+  const inspect=get('.sk-inspect'),trace=get('.sk-trace canvas'),pen=trace.getContext('2d');
+  const variance=get('.sk-p'),ratio=get('.sk-ratio'),count=get('.sk-count');
   const lab=get('.sk-lab'),out=get('.sk-output'),inset=out.querySelector('canvas'),gauge=inset.getContext('2d');
   const power=get('.sk-on'),backLink=get('.demo-return'),pause=get('.sk-motion');
   const returns=document.querySelectorAll('.demo-return'),study=get('.study-jump');
@@ -147,7 +148,11 @@
     g.globalAlpha=1;g.fillStyle=mark;g.beginPath();g.arc(x+delta,cy,3.3,0,tau);g.fill();
     if(lastNumber!==s.time){
       lastNumber=s.time;
-      value.textContent=format(s.mean);band.textContent=(2*s.sigma).toFixed(2)
+      value.textContent=format(s.mean);band.textContent=(2*s.sigma).toFixed(2);
+      variance.textContent=s.variance.toFixed(3)+' mm²';
+      const relative=s.variance/s.allVariance;
+      ratio.textContent=relative.toFixed(2)+'×';
+      ratio.classList.toggle('higher',relative>=1.005);
     }
   }
   function hotspot([ax,ay]){
@@ -169,15 +174,13 @@
   function trajectory(s){
     if(!tw||!th)return;
     const {ink,mark,bg,sense}=colors,g=pen;
-    const data=filter.history(),last=data[data.length-1];
-    if(s.time>last.time)data.push(s);
+    const data=filter.history();
+    if(clock>s.time)data.push({...s,time:clock});
     const span=12,left=26,right=tw-9,top=24,bottom=th-21;
-    const x=a=>right+(a.time-s.time)*(right-left)/span;
+    const x=a=>right+(a.time-clock)*(right-left)/span;
     const dir=n=>n>.01?1:n<-.01?-1:0;
     const kind=n=>n>0?'Right curve':n<0?'Left curve':'Straight';
-    const current=kind(dir(s.curve));
-    if(turn.textContent!==current)turn.textContent=current;
-    const range=data.reduce((m,a)=>a.time<s.time-span-.1?m:max(m,abs(a.mean)+2*a.sigma),0);
+    const range=data.reduce((m,a)=>max(m,a.extent,abs(a.mean)+2*a.sigma),0);
     domain=range>domain?Math.ceil(range+.35):range<4.3?5:domain;
     const y=v=>(top+bottom)*.5-v*(bottom-top)*.5/domain;
     g.setTransform(trace.width/tw,0,0,trace.height/th,0,0);
@@ -219,6 +222,9 @@
     for(const a of data)g.lineTo(x(a),y(a.mean+2*a.sigma));
     for(let i=data.length-1;i>=0;i--){const a=data[i];g.lineTo(x(a),y(a.mean-2*a.sigma))}
     g.fillStyle=mark;g.globalAlpha=.26;g.fill();g.globalAlpha=1;
+    g.beginPath();
+    for(const a of data)g.lineTo(x(a),y(a.truth));
+    g.strokeStyle=sense;g.setLineDash([5,4]);g.lineWidth=1.55;g.stroke();g.setLineDash([]);
     g.beginPath();
     for(const a of data)g.lineTo(x(a),y(a.mean));
     g.strokeStyle=mark;g.lineWidth=1.85;g.lineJoin='round';g.stroke();g.restore();
@@ -280,7 +286,9 @@
     inputs.forEach((b,i)=>b.setAttribute('aria-checked',String(enabled[i])));
     const any=enabled.some(Boolean);
     power.lastElementChild.textContent=any?'Turn sensors off':'Turn sensors on';
-    get('.sk-count').textContent=enabled.filter(Boolean).length+' of 3 active';
+    count.textContent=paused?'Compare sensors':enabled.filter(Boolean).length+' of 3 active';
+    count.classList.toggle('comparing',paused);
+    pause.title=paused?'Play motion':detail?'Pause to compare sensor combinations':'Pause motion';
     power.setAttribute('aria-label',any?'Turn off all sensors':'Turn on all sensors');
     get('.sk-output>span').textContent=any?'Estimated lateral offset':'Prediction only';
     setPair(pause,!paused);pause.setAttribute('aria-label',paused?'Play motion':'Pause motion');
@@ -292,7 +300,7 @@
     detail=next;
     if (window.scrollY > 0 && location.hash!=='#paper') window.scrollTo({top:0,behavior:'instant'});
     if(reduced.matches||paused)view=+detail;
-    navigation();measure();paint();
+    navigation();controls();measure();paint();
     if(location.hash==='#paper')paper.focus();
     else (detail?backLink:scene).focus({preventScroll:true});
     notices.textContent=detail?'Leading wheelset, simulated state estimate':'Full train view';
@@ -313,8 +321,15 @@
     }
     syncView();
   }
+  function sensorsChanged(){
+    if(paused){
+      filter.compare(enabled);
+      lastNumber=-1;
+    }
+    controls();
+  }
   function toggle(i){
-    enabled[i]=!enabled[i];controls();
+    enabled[i]=!enabled[i];sensorsChanged();
     notices.textContent=inputs[i].getAttribute('aria-label')+(enabled[i]?' on':' off');
   }
   scene.addEventListener('pointermove',e=>{
@@ -334,7 +349,7 @@
   });
   inputs.forEach((b,i)=>b.addEventListener('click',()=>toggle(i)));
   power.addEventListener('click',()=>{
-    const next=!enabled.some(Boolean);enabled.fill(next);controls();
+    const next=!enabled.some(Boolean);enabled.fill(next);sensorsChanged();
     notices.textContent=next?'All sensor groups on':'Prediction only. All sensor groups off.'
   });
   pause.addEventListener('click',()=>{paused=!paused;controls()});
