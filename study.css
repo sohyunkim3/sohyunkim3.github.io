@@ -1,4 +1,4 @@
-/* Figures in the publication list are the launch point for the two demos. */
+/* Figures in the publication list open their interactive demos. */
 .demo-preview {
   display: block;
   overflow: hidden;
@@ -40,7 +40,7 @@
   }
 }
 
-/* Both demonstrations use the same link and reading layout. */
+/* Shared links and paper layout for the demos. */
 html:has(.study) { scroll-padding-top: 0; scroll-behavior: auto; }
 .study-jump {
   display: inline-flex; align-items: center; justify-content: center;
@@ -106,7 +106,7 @@ html:has(.study) { scroll-padding-top: 0; scroll-behavior: auto; }
 .study-abstract .abstract-block strong { font-weight: 600; background: none; padding: 0; }
 .study-abstract .abstract-attribution { margin-top: 18px; font-size: .78rem; color: var(--muted); }
 .study-end { margin-top: clamp(30px, 4vw, 60px); padding: 12px 0 25px; border-top: 1px solid var(--line); }
-:is(.replay,.home) .viewer-figure img { background: white; }
+:is(.replay,.home,.cann) .viewer-figure img { background: white; }
 @media (max-width: 760px) {
   .study-content { grid-template-columns: 1fr; gap: 17px; }
   .study-figure { position: static; width: min(100%, 510px); margin-inline: auto; }

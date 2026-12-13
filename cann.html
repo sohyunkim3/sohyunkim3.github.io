@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#f7f4ea">
+  <title>2D Bayesian CANN | Sohyun Kim</title>
+  <meta name="description" content="Follow a fox along a woodland trail and see how a 2D Bayesian continuous attractor neural network combines self-motion and landmarks to estimate position.">
+  <link rel="canonical" href="https://sohyunkim3.github.io/cann.html">
+  <script src="analytics.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=footer-1">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="study.css?v=cann-1">
+  <link rel="stylesheet" href="cann/cann.css">
+  <script src="cann/field.js" defer></script>
+  <script src="cann/space.js" defer></script>
+  <script src="cann/fox.js" defer></script>
+  <script src="cann/wood.js" defer></script>
+  <script src="cann/map.js" defer></script>
+  <script src="cann/demo.js" defer></script>
+  <script src="script.js?v=figures-1" defer></script>
+</head>
+<body class="cann">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header id="top" tabindex="-1" class="site-header">
+    <a class="site-name" href="index.html">Sohyun Kim</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="publications.html" aria-current="location">Publications</a>
+      <a href="news.html">News</a>
+      <a href="assets/cv.pdf" aria-label="CV (PDF, opens in a new tab)" target="_blank" rel="noopener">CV <span class="link-arrow" aria-hidden="true"></span></a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <section aria-labelledby="title" class="experiment">
+      <div class="lead">
+        <h1 id="title">2D Bayesian CANN</h1>
+        <div class="switches" role="group" aria-label="Inputs to the neural map">
+          <button type="button" id="motion" role="switch" aria-checked="true">Self-motion</button>
+          <button type="button" id="landmarks" role="switch" aria-checked="true">Landmarks</button>
+          <button type="button" id="misread" role="switch" aria-checked="false">Misread B as C</button>
+        </div>
+      </div>
+      <div class="views">
+        <figure>
+          <div class="stage"><canvas id="wood" role="img" aria-label="The fox looks at each landmark. A position cue appears in amber on the neural map. The teal ring shows the position estimate."></canvas></div>
+          <figcaption>
+            <h2>Physical space</h2>
+            <span class="legend">
+              <span class="vector">Self-motion</span><span class="ring">Estimate</span>
+              <span class="error" title="Distance between the fox and the estimate in neural grid spacings">Error <b id="error">0.0 cells</b></span>
+            </span>
+          </figcaption>
+        </figure>
+        <figure>
+          <div class="stage"><canvas id="map" tabindex="0" role="button" aria-label="Stimulate the neural map" aria-describedby="hint keys"></canvas></div>
+          <figcaption>
+            <h2>Neural map</h2>
+            <span class="legend"><span class="bead">Activity</span><span class="stimulus">Position cue</span></span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="transport">
+        <button id="play" type="button" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5v14M17 5v14"/><path class="play" d="M6 4l13 8-13 8z"/></svg>
+        </button>
+        <div class="timeline">
+          <input type="range" id="clock" min="0" max="29.2" step="any" value="0" aria-label="Time along the trail">
+          <div class="chapters" role="group" aria-label="Jump to a scene">
+            <button aria-current="step">Walk</button>
+            <button>Marker A</button>
+            <button>Marker B</button>
+            <button>Marker C</button>
+          </div>
+          <div class="walk-time" hidden aria-hidden="true"><span id="elapsed"></span><span id="lap"></span></div>
+        </div>
+        <button id="restart" type="button" aria-label="Restart" title="Restart">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10A8.5 8.5 0 1 1 5 17"/></svg>
+        </button>
+      </div>
+      <section class="dynamics" aria-labelledby="dynamics-title">
+        <div class="equations">
+          <h2 id="dynamics-title">Neural dynamics</h2>
+          <p id="motion-note">In this simulation, self-motion shifts the bump before each neuron updates.</p>
+          <math display="block" aria-label="Tau times the rate of change of activity equals leak plus recurrent input plus position input">
+            <mi>τ</mi>
+            <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>U</mi><mi>i</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+            <mo>=</mo><mrow class="leak"><mo>−</mo><msub><mi>U</mi><mi>i</mi></msub></mrow>
+            <mo>+</mo><msub class="recurrent"><mi>R</mi><mi>i</mi></msub>
+            <mo>+</mo><msub class="input"><mi>I</mi><mi>i</mi></msub>
+          </math>
+          <math display="block" aria-label="Recurrent input is local excitation divided by global inhibition">
+            <msub class="recurrent"><mi>R</mi><mi>i</mi></msub><mo>=</mo>
+            <mfrac>
+              <mrow><mi>J</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow>
+              <mrow><mi>b</mi><mo>+</mo><mi>κ</mi><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow>
+            </mfrac>
+          </math>
+          <p>Nearby neurons reinforce one another. The denominator limits activity across the map.</p>
+        </div>
+        <div id="probe">
+          <div class="reading"><h3 id="cell">Neuron</h3><span id="tracking"></span></div>
+          <div class="trace-labels">
+            <span class="recurrent">Activity <i>U<sub>i</sub></i> <b id="activity"></b></span>
+            <span class="input">Cue <i>I<sub>i</sub></i> <b id="cue-level"></b></span>
+          </div>
+          <svg class="trace" viewBox="0 0 300 86" preserveAspectRatio="none" role="img" aria-label="Activity and position input at this neuron over the last four seconds">
+            <path class="gridline" d="M3 22H297M3 52H297M3 82H297M76.5 6V82M150 6V82M223.5 6V82"/>
+            <path id="activity-line" class="recurrent"/>
+            <path id="cue-line" class="input"/>
+            <circle id="activity-end" class="recurrent" r="3"/>
+            <circle id="cue-end" class="input" r="3"/>
+          </svg>
+          <div class="axis"><span>−4 s</span><span>Now</span></div>
+          <div class="terms">
+            <div class="leak"><span>Leak</span><i>−U<sub>i</sub></i><span class="bar"></span><b id="leak"></b></div>
+            <div class="recurrent"><span>Recurrent input</span><i>R<sub>i</sub></i><span class="bar"></span><b id="recurrent"></b></div>
+            <div class="input"><span>Position cue</span><i>I<sub>i</sub></i><span class="bar"></span><b id="input"></b></div>
+          </div>
+          <p id="hint">Tap the neural map to add a position cue.</p>
+          <span hidden id="keys">Use the arrow keys to choose a location, then press Enter or Space to stimulate it.</span>
+        </div>
+      </section>
+      <noscript>Enable JavaScript to run the simulation.</noscript>
+      <div class="replay-footer">
+        <a class="demo-return" href="publications.html#cann"><span class="link-arrow arrow-left" aria-hidden="true"></span> <span>Back to publications</span></a>
+        <a class="study-jump" href="#paper" data-study-jump>About this research <span class="link-arrow arrow-down" aria-hidden="true"></span></a>
+      </div>
+    </section>
+    <article class="study" id="paper" tabindex="-1" aria-labelledby="paper-title" data-paper-slug="bayesian-cann">
+      <div class="page">
+        <header class="study-heading">
+          <h2 id="paper-title">A Two-Dimensional Bayesian Continuous Attractor Neural Network for Robust Spatial State Estimation</h2>
+          <div class="study-meta">
+            <div>
+              <p class="authors"><strong>Sohyun Kim</strong> and Hyo-Sang Shin</p>
+              <p class="venue">Research Square <span>· June 2026</span></p>
+            </div>
+            <div class="study-links">
+              <a href="#top" data-study-jump hidden>View demo <span class="link-arrow arrow-up" aria-hidden="true"></span></a>
+              <a class="paper-original" href="https://doi.org/10.21203/rs.3.rs-9897709/v1" target="_blank" rel="noopener">Read paper <span class="link-arrow" aria-hidden="true"></span></a>
+            </div>
+          </div>
+        </header>
+        <div class="viewer-takeaway">
+          <span class="viewer-takeaway-label">In brief</span>
+          <p class="viewer-takeaway-text">Connect neural field dynamics with Bayesian filtering for two-dimensional spatial state estimation.</p>
+        </div>
+        <div class="study-content">
+          <figure class="study-figure">
+            <a href="publications/journal/bayesian-cann/figure.png?v=b29a927" class="study-enlarge" target="_blank" rel="noopener">
+              <img src="publications/journal/bayesian-cann/figure.png?v=b29a927" width="1434" height="884" alt="Reaction component of the two-dimensional Bayesian continuous attractor neural network." loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="study-abstract">
+            <section class="abstract-block">
+              <h3>Overview</h3>
+              <p class="abstract-text">Continuous Attractor Neural Networks (CANNs) have emerged as prominent bio-inspired models for spatial representation, with recent theoretical advances establishing a direct macroscopic correspondence between attractor dynamics and Bayesian inference. However, this correspondence has been largely confined to <strong>1D circular variables</strong>.</p>
+            </section>
+            <section class="abstract-block">
+              <h3>Approach</h3>
+              <p class="abstract-text">To bridge this gap, we propose a Bayesian CANN in a <strong>2D Euclidean state space</strong>. We analytically derive the network conditions required to align its macroscopic bump dynamics with the continuous-time Kalman-Bucy filter (KBF). An <strong>advection–reaction implementation</strong> separates spatial translation from recurrent updating, removing the velocity-dependent contribution in the shifted-kernel reduction and enabling matching of the projected amplitude dynamics to the KBF Riccati equation.</p>
+            </section>
+            <section class="abstract-block">
+              <h3>Findings</h3>
+              <p class="abstract-text">The proposed 2D Bayesian CANN achieves <strong>estimation accuracy comparable to Kalman and particle-based filters</strong> while exhibiting <strong>robustness under severe sensory conflict</strong>. The observed robustness is supported by the coexistence of an advected motion prediction and position-observation input in the neural field; quadratic recurrent dynamics favor stronger, localized activity over dispersed activity and contribute an error-opposing correction to position estimation. These results bridge theoretical neuroscience and engineering state estimation, suggesting a bio-inspired framework for resilient autonomous navigation in unpredictable environments.</p>
+            </section>
+            <p class="abstract-attribution">Revised manuscript abstract.</p>
+          </div>
+        </div>
+        <div class="study-end">
+          <a class="demo-return" href="publications.html#cann"><span class="link-arrow arrow-left" aria-hidden="true"></span> <span>Back to publications</span></a>
+          <a href="#top" data-study-jump>Back to demo <span class="link-arrow arrow-up" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

@@ -58,22 +58,20 @@
             </figure>
           </article>
           <article class="publication" data-paper-slug="aerial-threat-review" data-type="journal"><div class="publication-meta"><span class="status-tag status-preprint">Preprint</span><span class="pub-year">2026</span></div><div class="publication-body"><h3><a href="https://doi.org/10.2139/ssrn.7111691" target="_blank" rel="noopener">Aerial Threat Assessment: A Comprehensive Review of Methodologies, Attributes, and a Novel Validation Framework</a></h3><p class="authors"><strong>Sohyun Kim</strong>, Sukkeun Kim, Jik Hur, and Hyo-Sang Shin</p><p class="venue">SSRN <span>· July 2026</span></p></div></article>
-          <article class="publication" data-paper-slug="bayesian-cann" data-type="journal" data-image="publications/journal/bayesian-cann/figure.png?v=b29a927" data-image-alt="Reaction component of the two-dimensional Bayesian continuous attractor neural network."><div class="publication-meta"><span class="status-tag status-revision">Under revision</span><span class="pub-year">2026</span></div><div class="publication-body"><h3><a href="https://doi.org/10.21203/rs.3.rs-9897709/v1" target="_blank" rel="noopener">A Two-Dimensional Bayesian Continuous Attractor Neural Network for Robust Spatial State Estimation</a></h3><p class="paper-summary">Connecting neural field dynamics with Bayesian filtering for robust 2D spatial state estimation.</p><p class="authors"><strong>Sohyun Kim</strong> and Hyo-Sang Shin</p><p class="venue">Research Square <span>· June 2026</span></p></div>
-            <template class="publication-abstract" data-takeaway="Connect neural field dynamics with Bayesian filtering for two-dimensional spatial state estimation.">
-              <section class="abstract-block">
-                <h3>Overview</h3>
-                <p class="abstract-text">Continuous Attractor Neural Networks (CANNs) have emerged as prominent bio-inspired models for spatial representation, with recent theoretical advances establishing a direct macroscopic correspondence between attractor dynamics and Bayesian inference. However, this correspondence has been largely confined to <strong>1D circular variables</strong>.</p>
-              </section>
-              <section class="abstract-block">
-                <h3>Approach</h3>
-                <p class="abstract-text">To bridge this gap, we propose a Bayesian CANN in a <strong>2D Euclidean state space</strong>. We analytically derive the network conditions required to align its macroscopic bump dynamics with the continuous-time Kalman-Bucy filter (KBF). An <strong>advection–reaction implementation</strong> separates spatial translation from recurrent updating, removing the velocity-dependent contribution in the shifted-kernel reduction and enabling matching of the projected amplitude dynamics to the KBF Riccati equation.</p>
-              </section>
-              <section class="abstract-block">
-                <h3>Findings</h3>
-                <p class="abstract-text">The proposed 2D Bayesian CANN achieves <strong>estimation accuracy comparable to Kalman and particle-based filters</strong> while exhibiting <strong>robustness under severe sensory conflict</strong>. The observed robustness is supported by the coexistence of an advected motion prediction and position-observation input in the neural field; quadratic recurrent dynamics favor stronger, localized activity over dispersed activity and contribute an error-opposing correction to position estimation. These results bridge theoretical neuroscience and engineering state estimation, suggesting a bio-inspired framework for resilient autonomous navigation in unpredictable environments.</p>
-              </section>
-              <p class="abstract-attribution">Revised manuscript abstract.</p>
-            </template>
+          <article class="publication has-image has-demo" data-paper-slug="bayesian-cann" data-type="journal">
+            <div id="cann" class="publication-meta"><span class="status-tag status-revision">Under revision</span><span class="pub-year">2026</span></div>
+            <div class="publication-body">
+              <h3><a class="study-title-link" href="cann.html#paper">A Two-Dimensional Bayesian Continuous Attractor Neural Network for Robust Spatial State Estimation</a></h3>
+              <p class="paper-summary">Connecting neural field dynamics with Bayesian filtering for robust 2D spatial state estimation.</p>
+              <p class="authors"><strong>Sohyun Kim</strong> and Hyo-Sang Shin</p>
+              <p class="venue">Research Square <span>· June 2026</span></p>
+            </div>
+            <figure class="publication-figure">
+              <a class="demo-preview" href="cann.html" aria-label="Interactive demo for 2D Bayesian CANN" style="--preview: url('publications/journal/bayesian-cann/preview.webp')">
+                <span class="preview-art"><img src="publications/journal/bayesian-cann/figure.png?v=b29a927" width="1434" height="884" alt="Reaction component of the two-dimensional Bayesian continuous attractor neural network." loading="lazy" decoding="async"></span>
+                <span class="preview-label">Interactive demo</span>
+              </a>
+            </figure>
           </article>
           <article class="publication has-image has-demo" data-paper-slug="adaptive-tobit-kalman-filter" data-type="journal">
             <div id="seeker" class="publication-meta"><span class="status-tag status-published">Published</span><span class="pub-year">2025</span></div>
