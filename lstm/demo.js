@@ -40,7 +40,7 @@
       dot.setAttribute('cy',points.at(-1)[1]);
     }
   }
-  let time=reduced?4.5:0,rate=.5,playing=!reduced,on=true,observed=true;
+  let time=reduced?4.5:0,rate=1,playing=!reduced,on=true,observed=true;
   let lastIndex=-1, frame=0, last=0, inView=true, resume=false, finishedAt=0;
   const value=(v,places=2)=> (Math.abs(v)<.5*10**(-places)?0:v).toFixed(places).replace('-','−');
   const delta=v=>(v>=.005?'+':'')+value(v);
