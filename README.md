@@ -11,6 +11,7 @@ index.html       # Home, wheelset demo, and railway paper
 publications.html # Paper list and demo previews
 seeker.html      # Tracking demo and Tobit Kalman filter paper
 cann.html        # Spatial estimation demo and 2D Bayesian CANN paper
+lstm.html        # Vehicle tracking demo and LSTM error compensation paper
 guestbook.html   # Guestbook and note form
 news.html
 about.html       # Background and awards
@@ -19,6 +20,7 @@ script.js        # Shared navigation, news badges, and image viewing
 railway/         # Train and wheelset animation
 censoring/       # Tracking animation and replay controls
 cann/            # Woodland scene, neural field, and simulation controls
+lstm/            # Test track, constant-velocity filter, and demo LSTM
 study.css        # Shared demo and paper layout
 assets/
 ├── news/        # Photos shown on News
@@ -34,7 +36,7 @@ publications/
     ├── shaping-filter-ekf/            # figure.png, preview.webp
     ├── bayesian-cann/                 # figure.png, preview.webp
     ├── adaptive-tobit-kalman-filter/  # figure.png, preview.webp
-    └── lstm-kalman-filter/            # figure.png
+    └── lstm-kalman-filter/            # figure.png, preview.webp
 ```
 
 Award images are organized by award.
@@ -50,7 +52,9 @@ awards/
 
 Edit news entries in `news.html` in reverse chronological order. Place photos in `assets/news/`.
 
-The miniature railway on the home page opens the wheelset demo at `index.html#wheelset`. The tracking demo is at `seeker.html` and the spatial estimation demo is at `cann.html`. Each demo has a paper section at `#paper`. The demos use illustrative data.
+The miniature railway on the home page opens the wheelset demo at `index.html#wheelset`. The tracking demo is at `seeker.html`, spatial estimation at `cann.html`, and LSTM error compensation at `lstm.html`. Each demo has a paper section at `#paper`. The demos use illustrative data.
+
+The LSTM demo uses a compact network trained on simulated vehicle motions. It reads 14 samples of measured positions and Kalman filter states. Its correction affects the reported position only. The filter keeps its internal state for the next prediction.
 
 In the wheelset demo, the simulated wheelset accelerometers provide the most information about lateral offset, followed by the bogie and carbody sensors. The gains and noise levels illustrate this ordering and do not come from the paper. During playback, switching sensors affects subsequent measurements. While paused, changing a switch shows the same 12 seconds with that sensor combination used throughout the run. The ratio compares the current offset error variance (mm²) to the all-sensors filter at the same instant. The shaded band shows ±2 standard deviations.
 

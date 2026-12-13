@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#f7f4ea">
+  <title>LSTM-based KF error compensation | Sohyun Kim</title>
+  <meta name="description" content="Compare a constant-velocity Kalman filter with LSTM error compensation as a simulated test car brakes, accelerates and turns.">
+  <link rel="canonical" href="https://sohyunkim3.github.io/lstm.html">
+  <script src="analytics.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=footer-1">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="study.css?v=lstm-1">
+  <link rel="stylesheet" href="lstm/layout.css">
+  <script src="lstm/network.js" defer></script>
+  <script src="lstm/drive.js" defer></script>
+  <script src="lstm/car.js" defer></script>
+  <script src="lstm/track.js" defer></script>
+  <script src="lstm/demo.js" defer></script>
+  <script src="script.js?v=figures-1" defer></script>
+</head>
+<body class="lstm">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header id="top" tabindex="-1" class="site-header">
+    <a class="site-name" href="index.html">Sohyun Kim</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="publications.html" aria-current="location">Publications</a>
+      <a href="news.html">News</a>
+      <a href="assets/cv.pdf" aria-label="CV (PDF, opens in a new tab)" target="_blank" rel="noopener">CV <span class="link-arrow" aria-hidden="true"></span></a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="test" aria-labelledby="demo-title">
+      <div class="lead">
+        <h1 id="demo-title">LSTM-based KF error compensation</h1>
+        <div class="options">
+          <button type="button" id="observations" role="switch" aria-checked="true" title="Show measured positions on the test track">Show measurements</button>
+          <button type="button" id="correct" role="switch" aria-checked="true">LSTM correction</button>
+        </div>
+      </div>
+      <section class="replay" aria-label="Test track">
+        <div class="legend">
+          <span class="truth">Vehicle</span>
+          <span class="obs">Measurement</span>
+          <span class="kf">CVKF</span>
+          <span class="net">Corrected</span>
+        </div>
+        <div class="scene">
+          <canvas id="track" role="img" aria-label="Instrumented car on a proving ground. Orange diamonds show the filter estimate. The arrow points to the corrected position in teal."></canvas>
+          <div class="instrument"><strong id="phase">Cruise</strong><span id="time"></span></div>
+          <div class="instrument telemetry"><strong id="speed"></strong><span id="accel"></span></div>
+        </div>
+        <div class="plot-title">
+          <h2>Position error</h2>
+          <div class="readouts">
+            <span class="raw-line">CVKF <b id="base-error"></b></span>
+            <span class="fixed-line">Corrected <b id="net-error"></b></span>
+          </div>
+        </div>
+        <div class="plot">
+          <canvas id="errors" role="img" aria-label="Distance of each estimate from the vehicle in metres over the test run"></canvas>
+          <input id="clock" type="range" min="0" max="16.4" step="0.1" value="0" aria-label="Time along the test track">
+        </div>
+        <div class="transport">
+          <button id="play" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5v14M17 5v14"/><path class="play" d="M6 4l13 8-13 8z"/></svg>
+          </button>
+          <div class="chapters" role="group" aria-label="Inspect a manoeuvre">
+            <button data-sample="1.6">Cruise</button>
+            <button data-sample="4.5">Hard stop</button>
+            <button data-sample="9.8">Acceleration</button>
+            <button data-sample="13.0">Turn</button>
+          </div>
+          <button id="rate" type="button" aria-label="Playback speed">0.5×</button>
+          <button id="restart" type="button" aria-label="Restart" title="Restart">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10A8.5 8.5 0 1 1 5 17"/></svg>
+          </button>
+        </div>
+      </section>
+      <section class="framework" aria-labelledby="signal-title">
+        <div class="flow-heading">
+          <h2 id="signal-title">Tracking framework</h2>
+          <button type="button" id="about-model" aria-haspopup="dialog">Model details</button>
+        </div>
+        <div class="routing">
+          <div class="source">
+            <div class="sensor">Measurement</div>
+            <div class="filter">CV Kalman filter</div>
+          </div>
+          <div class="sequence">
+            <div class="sequence-title"><h3>LSTM input</h3><span>14 samples · 10 Hz</span></div>
+            <div id="channels" role="img" aria-label="Recent x and y histories for sensor position, filter position and filter velocity. The dots mark the latest sample.">
+              <span></span><i>x</i><i>y</i>
+              <span class="measured">Measured</span><svg data-col="0"></svg><svg data-col="1"></svg>
+              <span>KF position</span><svg data-col="2"></svg><svg data-col="4"></svg>
+              <span>KF velocity</span><svg data-col="3"></svg><svg data-col="5"></svg>
+            </div>
+          </div>
+          <div class="split">
+            <div class="correction">
+              <h3 id="network-state">LSTM correction</h3>
+              <div><i>Δx</i><b id="dx"></b></div>
+              <div><i>Δy</i><b id="dy"></b></div>
+            </div>
+            <div class="position">
+              <h3>CVKF position</h3>
+              <div><i>x</i><b id="kx"></b></div>
+              <div><i>y</i><b id="ky"></b></div>
+            </div>
+          </div>
+          <svg class="wires" aria-hidden="true">
+            <defs>
+              <marker id="tip" markerWidth="9" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M0 0 9 5 0 10 1.5 5Z"/>
+              </marker>
+            </defs>
+            <g class="from-sensor"><path id="measure-filter"/><path id="measure-input" class="branch"/></g>
+            <g class="from-kf"><path id="filter-input" class="branch"/><path id="direct"/><circle id="junction" class="branch" r="3.1"/><path id="position-sum"/></g>
+            <g class="from-lstm branch"><path id="input-lstm"/><path id="correction-sum"/></g>
+            <g class="addition branch"><circle r="12"/><path d="M-5 0h10M0 -5v10"/></g>
+            <g class="from-total branch"><path id="sum-output"/></g>
+          </svg>
+          <div class="result"><h3>Final position</h3><b id="final"></b></div>
+        </div>
+      </section>
+      <div class="replay-footer">
+        <a class="demo-return" href="publications.html#lstm"><span class="link-arrow arrow-left" aria-hidden="true"></span> <span>Back to publications</span></a>
+        <a class="study-jump" href="#paper" data-study-jump>About this research <span class="link-arrow arrow-down" aria-hidden="true"></span></a>
+      </div>
+    </section>
+    <dialog id="details" aria-labelledby="model-title">
+      <div class="flow-heading"><h2 id="model-title">Model details</h2><button type="button" id="close-model">Close</button></div>
+      <h3>Simulated drive</h3>
+      <p>A test car brakes from 81 km/h to rest, accelerates and takes a 90° turn. A simulated sensor measures its position at 10 Hz with independent Gaussian noise (σ = 3 m per axis).</p>
+      <h3>Input and correction</h3>
+      <p>Each of the 14 samples contains six values. Two come from the sensor and four from the constant-velocity Kalman filter (CVKF). The LSTM estimates the offset from the filter position to the car. Only the reported position receives this correction. The filter keeps its own state for the next step.</p>
+      <table class="sample">
+        <caption>Latest input at <span id="sample-time"></span></caption>
+        <thead><tr><th scope="col">Signal</th><th scope="col">x</th><th scope="col">y</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Measured position</th><td data-value="0"></td><td data-value="1"></td></tr>
+          <tr><th scope="row">KF position</th><td data-value="2"></td><td data-value="4"></td></tr>
+          <tr><th scope="row">KF velocity</th><td data-value="3"></td><td data-value="5"></td></tr>
+        </tbody>
+      </table>
+      <h3>Demo model</h3>
+      <p>Two small LSTM layers (12 and 8 units) and a linear output layer were trained on synthetic drives for this demo. The published model uses 128 and 32 units. The live errors are distances from the simulated vehicle, measured in metres.</p>
+    </dialog>
+    <article class="study" id="paper" tabindex="-1" aria-labelledby="paper-title" data-paper-slug="lstm-kalman-filter">
+      <div class="page">
+        <header class="study-heading">
+          <h2 id="paper-title">LSTM-based Kalman Filter Error Compensation for Enhanced Moving Object Tracking</h2>
+          <div class="study-meta">
+            <div>
+              <p class="authors"><strong>Sohyun Kim</strong>, Jaehoon Choi, Dayeon Jeong, and Seokwon Lee</p>
+              <p class="venue">Journal of Institute of Control, Robotics and Systems <span>· 31(1):68–76 · 2025</span></p>
+            </div>
+            <div class="study-links">
+              <a href="#top" data-study-jump hidden>View demo <span class="link-arrow arrow-up" aria-hidden="true"></span></a>
+              <a class="paper-original" href="https://doi.org/10.5302/J.ICROS.2025.24.0143" target="_blank" rel="noopener">Read paper <span class="link-arrow" aria-hidden="true"></span></a>
+            </div>
+          </div>
+        </header>
+        <div class="viewer-takeaway">
+          <span class="viewer-takeaway-label">In brief</span>
+          <p class="viewer-takeaway-text">Use an LSTM to compensate for Kalman filter errors instead of directly predicting positions.</p>
+        </div>
+        <div class="study-content">
+          <figure class="study-figure">
+            <a href="publications/journal/lstm-kalman-filter/figure.png" class="study-enlarge" target="_blank" rel="noopener">
+              <img src="publications/journal/lstm-kalman-filter/figure.png" width="839" height="338" alt="Euclidean error comparison of Kalman filtering methods and the KF plus AI estimate." loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="study-abstract">
+            <section class="abstract-block">
+                <h3>Overview</h3>
+                <p class="abstract-text">The accurate and easy estimation of system models and parameters of a moving object remains an issue that requires further improvement. Although the interacting multiple model filter (IMMF) has been employed in previous studies to achieve good results, the importance of model and parameter selection cannot be undermined. Research on estimating the desired states using deep learning models has been actively pursued recently.</p>
+              </section>
+              <section class="abstract-block">
+                <h3>Approach</h3>
+                <p class="abstract-text">In this study, the state of external objects has been estimated using a constant velocity model-based Kalman filter (CVKF). The estimation accuracy was improved by using long short-term memory (LSTM) to <strong>predict and compensate for estimation errors</strong> caused by acceleration or rotational motion.</p>
+              </section>
+              <section class="abstract-block">
+                <h3>Findings</h3>
+                <p class="abstract-text">The proposed model exhibited a reduction of <strong>27.09% and 4.70%</strong> in the <strong>root mean square error (RMSE)</strong> compared to the <strong>extended Kalman filter (EKF) and IMMF, respectively</strong>, which were selected as comparison targets. The state estimation model offers a wide range of output distribution for position estimation, resulting in substantially decreased estimation performance in the tail part of the distribution. However, the error compensation model has the advantage of being <strong>robust to the estimated position range</strong> as it outputs the errors.</p>
+              </section>
+              <p class="abstract-attribution">Published article abstract.</p>
+          </div>
+        </div>
+        <div class="study-end">
+          <a class="demo-return" href="publications.html#lstm"><span class="link-arrow arrow-left" aria-hidden="true"></span> <span>Back to publications</span></a>
+          <a href="#top" data-study-jump>Back to demo <span class="link-arrow arrow-up" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

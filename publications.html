@@ -88,22 +88,20 @@
               </a>
             </figure>
           </article>
-          <article class="publication" data-paper-slug="lstm-kalman-filter" data-type="journal" data-image="publications/journal/lstm-kalman-filter/figure.png" data-image-alt="Euclidean error comparison of Kalman filtering methods and the KF plus AI estimate."><div class="publication-meta"><span class="status-tag status-published">Published</span><span class="pub-year">2025</span></div><div class="publication-body"><h3><a href="https://doi.org/10.5302/J.ICROS.2025.24.0143" target="_blank" rel="noopener">LSTM-based Kalman Filter Error Compensation for Enhanced Moving Object Tracking</a></h3><p class="paper-summary">Compensating for Kalman filter errors with LSTM predictions to improve tracking during acceleration and turning.</p><p class="authors"><strong>Sohyun Kim</strong>, Jaehoon Choi, Dayeon Jeong, and Seokwon Lee</p><p class="venue">Journal of Institute of Control, Robotics and Systems <span>· 31(1):68–76 · 2025</span></p></div>
-            <template class="publication-abstract" data-takeaway="Use an LSTM to compensate for Kalman filter errors instead of directly predicting positions.">
-              <section class="abstract-block">
-                <h3>Overview</h3>
-                <p class="abstract-text">The accurate and easy estimation of system models and parameters of a moving object remains an issue that requires further improvement. Although the interacting multiple model filter (IMMF) has been employed in previous studies to achieve good results, the importance of model and parameter selection cannot be undermined. Research on estimating the desired states using deep learning models has been actively pursued recently.</p>
-              </section>
-              <section class="abstract-block">
-                <h3>Approach</h3>
-                <p class="abstract-text">In this study, the state of external objects has been estimated using a constant velocity model-based Kalman filter (CVKF). The estimation accuracy was improved by using long short-term memory (LSTM) to <strong>predict and compensate for estimation errors</strong> caused by acceleration or rotational motion.</p>
-              </section>
-              <section class="abstract-block">
-                <h3>Findings</h3>
-                <p class="abstract-text">The proposed model exhibited a reduction of <strong>27.09% and 4.70%</strong> in the <strong>root mean square error (RMSE)</strong> compared to the <strong>extended Kalman filter (EKF) and IMMF, respectively</strong>, which were selected as comparison targets. The state estimation model offers a wide range of output distribution for position estimation, resulting in substantially decreased estimation performance in the tail part of the distribution. However, the error compensation model has the advantage of being <strong>robust to the estimated position range</strong> as it outputs the errors.</p>
-              </section>
-              <p class="abstract-attribution">Published article abstract.</p>
-            </template>
+          <article class="publication has-image has-demo" data-paper-slug="lstm-kalman-filter" data-type="journal">
+            <div id="lstm" class="publication-meta"><span class="status-tag status-published">Published</span><span class="pub-year">2025</span></div>
+            <div class="publication-body">
+              <h3><a class="study-title-link" href="lstm.html#paper">LSTM-based Kalman Filter Error Compensation for Enhanced Moving Object Tracking</a></h3>
+              <p class="paper-summary">Compensating for Kalman filter errors with LSTM predictions to improve tracking during acceleration and turning.</p>
+              <p class="authors"><strong>Sohyun Kim</strong>, Jaehoon Choi, Dayeon Jeong, and Seokwon Lee</p>
+              <p class="venue">Journal of Institute of Control, Robotics and Systems <span>· 31(1):68–76 · 2025</span></p>
+            </div>
+            <figure class="publication-figure">
+              <a class="demo-preview" href="lstm.html" aria-label="Interactive demo for LSTM-based Kalman filter error compensation" style="--preview: url('publications/journal/lstm-kalman-filter/preview.webp')">
+                <span class="preview-art"><img src="publications/journal/lstm-kalman-filter/figure.png" width="839" height="338" alt="Euclidean error comparison of Kalman filtering methods and the KF plus AI estimate." loading="lazy" decoding="async"></span>
+                <span class="preview-label">Interactive demo</span>
+              </a>
+            </figure>
           </article>
         </section>
         <section class="publication-group" id="conference-papers" aria-labelledby="conference-heading">
