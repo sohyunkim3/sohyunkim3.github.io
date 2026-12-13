@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="styles.css?v=footer-1">
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="study.css?v=lstm-1">
-  <link rel="stylesheet" href="lstm/layout.css">
+  <link rel="stylesheet" href="lstm/layout.css?v=replay-1">
   <script src="lstm/network.js" defer></script>
   <script src="lstm/drive.js" defer></script>
   <script src="lstm/car.js" defer></script>
-  <script src="lstm/track.js" defer></script>
-  <script src="lstm/demo.js" defer></script>
+  <script src="lstm/track.js?v=replay-1" defer></script>
+  <script src="lstm/demo.js?v=replay-1" defer></script>
   <script src="script.js?v=figures-1" defer></script>
 </head>
 <body class="lstm">
@@ -34,27 +34,66 @@
   </header>
   <main id="main" tabindex="-1">
     <section class="test" aria-labelledby="demo-title">
-      <div class="lead">
-        <h1 id="demo-title">LSTM-based KF error compensation</h1>
-        <div class="options">
-          <button type="button" id="observations" role="switch" aria-checked="true" title="Show measured positions on the test track">Show measurements</button>
-          <button type="button" id="correct" role="switch" aria-checked="true">LSTM correction</button>
+      <h1 class="sr-only" id="demo-title">LSTM-based KF error compensation</h1>
+      <div class="scene">
+        <canvas id="track" role="img" aria-label="Test car and position estimates on a track. The arrow points from the orange CVKF diamond to the corrected position in teal."></canvas>
+        <div class="track-bar">
+          <div class="legend">
+            <span class="truth">Vehicle</span>
+            <button type="button" id="observations" role="switch" aria-checked="true" title="Show measurements on the track"><span class="obs">Measurements</span></button>
+            <span class="kf">CVKF</span>
+            <button type="button" id="correct" role="switch" aria-checked="true"><span class="net">LSTM correction</span></button>
+          </div>
+          <div class="telemetry"><strong id="phase">Cruise</strong><span id="speed"></span><span id="accel"></span></div>
+        </div>
+        <div class="insets">
+          <section class="inset">
+            <div class="inset-title"><h2>LSTM input</h2><span>14 samples · 10 Hz</span></div>
+            <div class="channels" id="channels" role="img" aria-label="Recent x and y histories for sensor position, filter position and filter velocity. The dots mark the latest sample.">
+              <span></span><i>x</i><i>y</i>
+              <span class="measured">Measured</span><svg data-col="0"></svg><svg data-col="1"></svg>
+              <span>KF position</span><svg data-col="2"></svg><svg data-col="4"></svg>
+              <span>KF velocity</span><svg data-col="3"></svg><svg data-col="5"></svg>
+            </div>
+          </section>
+          <section class="inset">
+            <div class="inset-title">
+              <h2>Position <small>(m)</small></h2>
+              <button type="button" id="about-model" aria-haspopup="dialog" aria-controls="details"><span>View </span>framework<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>
+            </div>
+            <table class="update" aria-label="CVKF position plus LSTM correction in metres">
+              <thead><tr><td></td><th scope="col">x</th><th scope="col">y</th></tr></thead>
+              <tbody>
+                <tr class="baseline"><th scope="row">CVKF</th><td id="base-x"></td><td id="base-y"></td></tr>
+                <tr class="offset"><th scope="row">LSTM</th><td id="offset-x"></td><td id="offset-y"></td></tr>
+                <tr class="total"><th scope="row">Final</th><td id="out-x"></td><td id="out-y"></td></tr>
+              </tbody>
+            </table>
+          </section>
         </div>
       </div>
-      <section class="replay" aria-label="Test track">
-        <div class="legend">
-          <span class="truth">Vehicle</span>
-          <span class="obs">Measurement</span>
-          <span class="kf">CVKF</span>
-          <span class="net">Corrected</span>
-        </div>
-        <div class="scene">
-          <canvas id="track" role="img" aria-label="Instrumented car on a proving ground. Orange diamonds show the filter estimate. The arrow points to the corrected position in teal."></canvas>
-          <div class="instrument"><strong id="phase">Cruise</strong><span id="time"></span></div>
-          <div class="instrument telemetry"><strong id="speed"></strong><span id="accel"></span></div>
+      <div class="replay-body">
+        <div class="transport">
+          <button id="play" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5v14M17 5v14"/><path class="play" d="M6 4l13 8-13 8z"/></svg>
+          </button>
+          <div class="timebar">
+            <input id="clock" type="range" min="0" max="16.4" step="0.1" value="0" aria-label="Time along the test track">
+            <div class="chapters" role="group" aria-label="Inspect a manoeuvre">
+              <button data-sample="1.6">Cruise</button>
+              <button data-sample="4.5">Hard stop</button>
+              <button data-sample="9.8">Acceleration</button>
+              <button data-sample="13.0">Turn</button>
+            </div>
+          </div>
+          <button id="rate" type="button" aria-label="Playback speed">0.5×</button>
+          <button id="restart" type="button" aria-label="Restart" title="Restart">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10A8.5 8.5 0 1 1 5 17"/></svg>
+          </button>
         </div>
         <div class="plot-title">
           <h2>Position error</h2>
+          <span>Simulated · 10 Hz</span>
           <div class="readouts">
             <span class="raw-line">CVKF <b id="base-error"></b></span>
             <span class="fixed-line">Corrected <b id="net-error"></b></span>
@@ -62,92 +101,71 @@
         </div>
         <div class="plot">
           <canvas id="errors" role="img" aria-label="Distance of each estimate from the vehicle in metres over the test run"></canvas>
-          <input id="clock" type="range" min="0" max="16.4" step="0.1" value="0" aria-label="Time along the test track">
         </div>
-        <div class="transport">
-          <button id="play" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5v14M17 5v14"/><path class="play" d="M6 4l13 8-13 8z"/></svg>
-          </button>
-          <div class="chapters" role="group" aria-label="Inspect a manoeuvre">
-            <button data-sample="1.6">Cruise</button>
-            <button data-sample="4.5">Hard stop</button>
-            <button data-sample="9.8">Acceleration</button>
-            <button data-sample="13.0">Turn</button>
-          </div>
-          <button id="rate" type="button" aria-label="Playback speed">0.5×</button>
-          <button id="restart" type="button" aria-label="Restart" title="Restart">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10A8.5 8.5 0 1 1 5 17"/></svg>
-          </button>
+        <div class="replay-footer">
+          <a class="demo-return" href="publications.html#lstm"><span class="link-arrow arrow-left" aria-hidden="true"></span> <span>Back to publications</span></a>
+          <a class="study-jump" href="#paper" data-study-jump>About this research <span class="link-arrow arrow-down" aria-hidden="true"></span></a>
         </div>
-      </section>
-      <section class="framework" aria-labelledby="signal-title">
-        <div class="flow-heading">
-          <h2 id="signal-title">Tracking framework</h2>
-          <button type="button" id="about-model" aria-haspopup="dialog">Model details</button>
-        </div>
-        <div class="routing">
-          <div class="source">
-            <div class="sensor">Measurement</div>
-            <div class="filter">CV Kalman filter</div>
-          </div>
-          <div class="sequence">
-            <div class="sequence-title"><h3>LSTM input</h3><span>14 samples · 10 Hz</span></div>
-            <div id="channels" role="img" aria-label="Recent x and y histories for sensor position, filter position and filter velocity. The dots mark the latest sample.">
-              <span></span><i>x</i><i>y</i>
-              <span class="measured">Measured</span><svg data-col="0"></svg><svg data-col="1"></svg>
-              <span>KF position</span><svg data-col="2"></svg><svg data-col="4"></svg>
-              <span>KF velocity</span><svg data-col="3"></svg><svg data-col="5"></svg>
-            </div>
-          </div>
-          <div class="split">
-            <div class="correction">
-              <h3 id="network-state">LSTM correction</h3>
-              <div><i>Δx</i><b id="dx"></b></div>
-              <div><i>Δy</i><b id="dy"></b></div>
-            </div>
-            <div class="position">
-              <h3>CVKF position</h3>
-              <div><i>x</i><b id="kx"></b></div>
-              <div><i>y</i><b id="ky"></b></div>
-            </div>
-          </div>
-          <svg class="wires" aria-hidden="true">
-            <defs>
-              <marker id="tip" markerWidth="9" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
-                <path d="M0 0 9 5 0 10 1.5 5Z"/>
-              </marker>
-            </defs>
-            <g class="from-sensor"><path id="measure-filter"/><path id="measure-input" class="branch"/></g>
-            <g class="from-kf"><path id="filter-input" class="branch"/><path id="direct"/><circle id="junction" class="branch" r="3.1"/><path id="position-sum"/></g>
-            <g class="from-lstm branch"><path id="input-lstm"/><path id="correction-sum"/></g>
-            <g class="addition branch"><circle r="12"/><path d="M-5 0h10M0 -5v10"/></g>
-            <g class="from-total branch"><path id="sum-output"/></g>
-          </svg>
-          <div class="result"><h3>Final position</h3><b id="final"></b></div>
-        </div>
-      </section>
-      <div class="replay-footer">
-        <a class="demo-return" href="publications.html#lstm"><span class="link-arrow arrow-left" aria-hidden="true"></span> <span>Back to publications</span></a>
-        <a class="study-jump" href="#paper" data-study-jump>About this research <span class="link-arrow arrow-down" aria-hidden="true"></span></a>
       </div>
     </section>
     <dialog id="details" aria-labelledby="model-title">
-      <div class="flow-heading"><h2 id="model-title">Model details</h2><button type="button" id="close-model">Close</button></div>
-      <h3>Simulated drive</h3>
-      <p>A test car brakes from 81 km/h to rest, accelerates and takes a 90° turn. A simulated sensor measures its position at 10 Hz with independent Gaussian noise (σ = 3 m per axis).</p>
-      <h3>Input and correction</h3>
-      <p>Each of the 14 samples contains six values. Two come from the sensor and four from the constant-velocity Kalman filter (CVKF). The LSTM estimates the offset from the filter position to the car. Only the reported position receives this correction. The filter keeps its own state for the next step.</p>
-      <table class="sample">
-        <caption>Latest input at <span id="sample-time"></span></caption>
-        <thead><tr><th scope="col">Signal</th><th scope="col">x</th><th scope="col">y</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Measured position</th><td data-value="0"></td><td data-value="1"></td></tr>
-          <tr><th scope="row">KF position</th><td data-value="2"></td><td data-value="4"></td></tr>
-          <tr><th scope="row">KF velocity</th><td data-value="3"></td><td data-value="5"></td></tr>
-        </tbody>
-      </table>
-      <h3>Demo model</h3>
-      <p>Two small LSTM layers (12 and 8 units) and a linear output layer were trained on synthetic drives for this demo. The published model uses 128 and 32 units. The live errors are distances from the simulated vehicle, measured in metres.</p>
+      <div class="flow-heading"><h2 id="model-title">Tracking framework</h2><button type="button" id="close-model">Close</button></div>
+      <div class="model-body">
+        <div class="framework">
+          <div class="routing">
+            <div class="source">
+              <div class="sensor">Measurement</div>
+              <div class="filter">CV Kalman filter</div>
+            </div>
+            <div class="sequence">
+              <div class="sequence-title"><h3>LSTM input</h3><span>14 samples · 10 Hz</span></div>
+              <div class="channel-slot"></div>
+            </div>
+            <div class="split">
+              <div class="correction">
+                <h3 id="network-state">LSTM correction</h3>
+                <div><i>Δx</i><b id="dx"></b></div>
+                <div><i>Δy</i><b id="dy"></b></div>
+              </div>
+              <div class="position">
+                <h3>CVKF position</h3>
+                <div><i>x</i><b id="kx"></b></div>
+                <div><i>y</i><b id="ky"></b></div>
+              </div>
+            </div>
+            <svg class="wires" aria-hidden="true">
+              <defs>
+                <marker id="tip" markerWidth="9" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0 0 9 5 0 10 1.5 5Z"/>
+                </marker>
+              </defs>
+              <g class="from-sensor"><path id="measure-filter"/><path id="measure-input" class="branch"/></g>
+              <g class="from-kf"><path id="filter-input" class="branch"/><path id="direct"/><circle id="junction" class="branch" r="3.1"/><path id="position-sum"/></g>
+              <g class="from-lstm branch"><path id="input-lstm"/><path id="correction-sum"/></g>
+              <g class="addition branch"><circle r="12"/><path d="M-5 0h10M0 -5v10"/></g>
+              <g class="from-total branch"><path id="sum-output"/></g>
+            </svg>
+            <div class="result"><h3>Final position</h3><b id="final"></b></div>
+          </div>
+        </div>
+        <div class="notes">
+          <h3>Simulated drive</h3>
+          <p>A test car brakes from 81 km/h to rest, accelerates and takes a 90° turn. A simulated sensor measures its position at 10 Hz with independent Gaussian noise (σ = 3 m per axis).</p>
+          <h3>Input and correction</h3>
+          <p>Each of the 14 samples contains six values. Two come from the sensor and four from the constant-velocity Kalman filter (CVKF). The LSTM estimates the offset from the filter position to the car. Only the reported position receives this correction. The filter keeps its own state for the next step.</p>
+          <table class="sample">
+            <caption>Latest input at <span id="sample-time"></span></caption>
+            <thead><tr><th scope="col">Signal</th><th scope="col">x</th><th scope="col">y</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Measured position</th><td data-value="0"></td><td data-value="1"></td></tr>
+              <tr><th scope="row">KF position</th><td data-value="2"></td><td data-value="4"></td></tr>
+              <tr><th scope="row">KF velocity</th><td data-value="3"></td><td data-value="5"></td></tr>
+            </tbody>
+          </table>
+          <h3>Demo model</h3>
+          <p>Two small LSTM layers (12 and 8 units) and a linear output layer were trained on synthetic drives for this demo. The published model uses 128 and 32 units. The live errors are distances from the simulated vehicle, measured in metres.</p>
+        </div>
+      </div>
     </dialog>
     <article class="study" id="paper" tabindex="-1" aria-labelledby="paper-title" data-paper-slug="lstm-kalman-filter">
       <div class="page">

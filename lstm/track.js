@@ -4,13 +4,16 @@ const TestTrack = (() => {
   'use strict';
   const {PI,min,max,atan2,hypot}=Math;
   const {radius,entryX,stopX,dt}=ProvingGround;
-  const paper='#fbfaf5', ink='#193938', amber='#b84b16', teal='#006f67';
-  function draw(g,w,h,data,index,frac,obs,on) {
+  const paper='#f7f4ea', ink='#193938', amber='#b84b16', teal='#006f67';
+  function draw(g,w,h,data,index,frac,obs,on,space) {
     const current=data[index],next=data[min(data.length-1,index+1)];
     const car=ProvingGround.reference(current.r.t+frac*dt);
-    const k=min(w/32,h/22,19);
+    // Use the gap between the legend and the inset windows for the car
+    // and both estimates. Preserve the same scale through the manoeuvre.
+    const {top,bottom,gutter}=space, room=bottom-top;
+    const k=min(w/32,(room-12)/15,22);
     const turn=car.heading/(PI/2);
-    const cx=w*(.42+.15*turn), cy=h*(.56-.125*turn);
+    const cx=w*(.425+.145*turn), cy=top+room*(.53-.13*turn);
     const ox=cx-car.x*k,oy=cy+car.y*k;
     const P=(x,y)=>[ox+k*x,oy-k*y];
     const mix=(x,y)=>P(current[x]+(next[x]-current[x])*frac,
@@ -28,7 +31,7 @@ const TestTrack = (() => {
       else {g.fillStyle=color;g.fill()}
     }
     g.save();
-    g.fillStyle=paper;g.fillRect(0,0,w,h);
+    g.fillStyle='#f9f8f0';g.fillRect(0,0,w,h);
     g.lineCap='butt';g.lineJoin='round';
     // Light 5 m station grid and the two boundaries of the test lane.
     const step=5*k;
@@ -39,13 +42,13 @@ const TestTrack = (() => {
     function alignment(offset,width,color,dash=[]){
       const r=(radius-offset)*k;
       g.beginPath();
-      g.moveTo(...P(-100,offset));g.lineTo(...P(entryX,offset));
+      g.moveTo(...P(-w/k,offset));g.lineTo(...P(entryX,offset));
       g.arc(...P(entryX,radius),r,PI/2,0,true);
       g.lineTo(...P(entryX+radius-offset,180));
       g.lineWidth=width;g.strokeStyle=color;g.setLineDash(dash);g.stroke();
       g.setLineDash([]);
     }
-    alignment(0,k*8.4,'#e6ebe7');
+    alignment(0,k*8.4,'#dce5df');
     for(const side of [-1,1]){
       alignment(4.2*side,1,'#a8b8b1');
       alignment(3.84*side,1.4,'#fdfcf8');
@@ -100,14 +103,16 @@ const TestTrack = (() => {
     }
     // Fade only the boundary of the drawing so the fixed readouts stay legible.
     const fade=g.createLinearGradient(0,0,0,h);
-    fade.addColorStop(0,paper);fade.addColorStop(min(.16,30/h),'#fbfaf5e6');
-    fade.addColorStop(min(.31,59/h),'#fbfaf500');
-    fade.addColorStop(1-min(.16,38/h),'#fbfaf500');fade.addColorStop(1,'#fbfaf5ef');
+    fade.addColorStop(0,paper);
+    fade.addColorStop(top/h,'#f7f4eaec');
+    fade.addColorStop((top+min(42,room*.19))/h,'#f7f4ea00');
+    fade.addColorStop(bottom/h,'#f7f4ea00');
+    fade.addColorStop(1,paper);
     g.fillStyle=fade;g.fillRect(0,0,w,h);
-    const left=15, bottom=h-15;
+    const base=bottom-13, mark=w-gutter-step-30;
     g.lineCap='butt';
-    line([[left,bottom-5],[left,bottom],[left+step,bottom],[left+step,bottom-5]],'#536c67',1.3);
-    g.textAlign='left';g.fillStyle='#455e5a';g.fillText('5 m',left+step+7,bottom+2.5);
+    line([[mark,base-5],[mark,base],[mark+step,base],[mark+step,base-5]],'#536c67',1.3);
+    g.textAlign='left';g.fillStyle='#455e5a';g.fillText('5 m',mark+step+7,base+2.5);
     g.restore();
   }
   return {draw};

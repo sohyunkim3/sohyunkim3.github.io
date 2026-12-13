@@ -6,10 +6,15 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clock=$('#clock'), play=$('#play'), details=$('#details');
   const chapters=[...document.querySelectorAll('[data-sample]')];
+  const starts=[0,brake,launch,bend,duration];
+  $('.chapters').style.gridTemplateColumns=chapters.map((_,i)=>(starts[i+1]-starts[i])+'fr').join(' ');
+  const expanded=$('#channels').cloneNode(true);
+  expanded.removeAttribute('id');
+  $('.channel-slot').replaceWith(expanded);
   // Pair x and y by source. Positions on the same axis share a scale.
-  const signals = [...document.querySelectorAll('#channels svg')].map(svg=>{
+  const signals = [...document.querySelectorAll('.channels svg')].map(svg=>{
     svg.innerHTML='<line/><path/><circle r="2.8"/>';
-    return {svg, col:Number(svg.dataset.col), baseline:svg.querySelector('line'),
+    return {svg, inDialog:details.contains(svg), col:Number(svg.dataset.col), baseline:svg.querySelector('line'),
       trace:svg.querySelector('path'), dot:svg.querySelector('circle')};
   });
   const fields=[...document.querySelectorAll('.sample td')];
@@ -23,7 +28,8 @@
     const x=extent([...columns[0],...columns[2]],10);
     const y=extent([...columns[1],...columns[4]],10);
     const scales=[x,y,x,extent(columns[3],5),y,extent(columns[5],5)];
-    for (const {col,w,h,trace,dot} of signals) {
+    for (const {col,w,h,trace,dot,inDialog} of signals) {
+      if(inDialog && !details.open)continue;
       const {mid,span}=scales[col];
       const points=columns[col].map((n,i)=>[
         1+(w-5)*i/(rows.length-1), h/2-(n-mid)*(h-7)/span
@@ -36,7 +42,7 @@
   let time=reduced?4.5:0,rate=.5,playing=!reduced,on=true,observed=true;
   let lastIndex=-1, frame=0, last=0, inView=true, resume=false, finishedAt=0;
   const value=(v,places=2)=> (Math.abs(v)<.5*10**(-places)?0:v).toFixed(places).replace('-','−');
-  const delta=v=>(v>=.005?'+':'')+value(v)+' m';
+  const delta=v=>(v>=.005?'+':'')+value(v);
   function fit(canvas) {
     const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,window.devicePixelRatio||1);
     canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
@@ -80,42 +86,54 @@
     $('.addition').setAttribute('transform',`translate(${cx},${cy})`);
     path('sum-output',`M${cx} ${cy+12} V${result.top-3}`);
   }
+  const chartInsets={left:29,right:13};
   function chart(index) {
-    const {g,w,h}=plot,x=t=>24+(w-34)*t/duration,y=e=>h-21-(h-30)*e/10;
+    const {g,w,h}=plot, {left,right}=chartInsets;
+    const x=t=>left+(w-left-right)*t/duration, y=e=>h-22-(h-31)*e/10;
+    const t=samples[index].r.t, cx=x(t), label=Math.max(left,Math.min(w-23,cx));
     g.clearRect(0,0,w,h);
-    g.save();g.font='12px "Segoe UI",Arial,sans-serif';g.fillStyle='#516865';
-    g.textAlign='right';g.textBaseline='middle';
-    for(const e of [0,5,10]){
-      g.fillText(String(e),16,y(e));
-      g.strokeStyle='#ccd1c6';g.lineWidth=1;g.beginPath();g.moveTo(24,y(e));g.lineTo(w-10,y(e));g.stroke();
+    g.save();
+    g.font='12px "Segoe UI",Arial,sans-serif';
+    g.fillStyle='#516865';g.textAlign='right';g.textBaseline='middle';
+    g.beginPath();
+    for(const e of (h<140?[0,5,10]:[0,2,4,6,8,10])){
+      g.fillText(String(e),left-7,y(e));
+      g.moveTo(left,y(e));g.lineTo(w-right,y(e));
     }
     g.textBaseline='bottom';g.textAlign='center';
-    for(let t=0;t<=16;t+=w<460?4:2) g.fillText(t+' s',Math.min(w-14,x(t)),h);
+    for(let s=0;s<=16;s+=w<640?4:2) {
+      g.moveTo(x(s),y(0));g.lineTo(x(s),y(10));
+      if(Math.abs(label-x(s))>36)g.fillText(s+' s',x(s),h);
+    }
+    g.strokeStyle='#183e391c';g.lineWidth=1;g.stroke();
+    g.strokeStyle='#19393878';g.beginPath();g.moveTo(cx,y(10));g.lineTo(cx,y(0));g.stroke();
+    g.font='600 12px "Segoe UI",Arial,sans-serif';g.fillStyle='#06736c';
+    g.fillText(t.toFixed(1)+' s',label,h);
     g.lineJoin='round';g.lineCap='round';
     function trace(key,color,dash) {
-      g.beginPath();g.setLineDash(dash);g.lineWidth=2;g.strokeStyle=color;
+      g.beginPath();g.setLineDash(dash);g.lineWidth=2.25;g.strokeStyle=color;
       for(let i=0;i<=index;i++)g.lineTo(x(samples[i].r.t), y(samples[i][key]));
       g.stroke();g.setLineDash([]);g.fillStyle=color;
-      g.beginPath();g.arc(x(samples[index].r.t),y(samples[index][key]),3.1,0,2*Math.PI);g.fill();
+      g.beginPath();g.arc(cx,y(samples[index][key]),4.7,0,2*Math.PI);
+      g.strokeStyle='#f7f4ea';g.lineWidth=2.6;g.stroke();g.fill();
     }
-    trace('raw','#bb490f',[5,4]);
+    trace('raw','#bb490f',[6,4]);
     if(on)trace('net','#06736c',[]);
-    const cx=x(time);
-    g.strokeStyle='#1939387e';g.lineWidth=1.1;g.beginPath();g.moveTo(cx,4);g.lineTo(cx,y(0));g.stroke();
-    g.fillStyle='#193938';g.beginPath();g.arc(cx,y(0),5.6,0,Math.PI*2);g.fill();
     g.restore();
   }
   function updateNumbers(index) {
     const p=samples[index],r=p.r;
     $('#phase').textContent=r.phase;
-    $('#time').textContent=r.t.toFixed(1)+' s';
     $('#speed').textContent=Math.round(3.6*r.v)+' km/h';
     $('#accel').textContent=r.phase==='Left turn' ? 'R = '+ProvingGround.radius+' m' : value(r.a,1)+' m/s²';
     $('#base-error').textContent=value(p.raw)+' m';
     $('#net-error').textContent=on?value(p.net)+' m':'—';
     $('#kx').textContent=value(p.x)+' m'; $('#ky').textContent=value(p.y)+' m';
-    $('#dx').textContent=on?delta(p.dx):'—'; $('#dy').textContent=on?delta(p.dy):'—';
+    $('#dx').textContent=on?delta(p.dx)+' m':'—'; $('#dy').textContent=on?delta(p.dy)+' m':'—';
     const px=on?p.fx:p.x, py=on?p.fy:p.y;
+    $('#base-x').textContent=value(p.x); $('#base-y').textContent=value(p.y);
+    $('#offset-x').textContent=on?delta(p.dx):'—'; $('#offset-y').textContent=on?delta(p.dy):'—';
+    $('#out-x').textContent=value(px); $('#out-y').textContent=value(py);
     $('#final').textContent='('+value(px)+', '+value(py)+') m';
     const chapter = r.t<brake ? 0 : r.t<launch ? 1 : r.t<bend ? 2 : 3;
     chapters.forEach((b,i)=>i===chapter?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
@@ -123,23 +141,26 @@
   }
   function draw(force=false) {
     const u=time*10, i=Math.min(samples.length-1,Math.floor(u+1e-7));
-    clock.value=(i/10).toFixed(1);
     if(force || lastIndex!==i) {
+      clock.value=samples[i].r.t.toFixed(1);
+      clock.style.setProperty('--at',(samples[i].r.t/duration*100)+'%');
       updateNumbers(i);lastIndex=i;
       clock.setAttribute('aria-valuetext',samples[i].r.t.toFixed(1)+' seconds, '+samples[i].r.phase);
     }
-    TestTrack.draw(track.g,track.w,track.h,samples,i,Math.max(0,u-i),observed,on);
+    TestTrack.draw(track.g,track.w,track.h,samples,i,Math.max(0,u-i),observed,on,track.space);
     chart(i);
   }
   function layoutDiagram() {
     for(const signal of signals) {
+      if(signal.inDialog && !details.open)continue;
       const {width:w,height:h}=signal.svg.getBoundingClientRect();
       signal.w=w;signal.h=h;
+      signal.dot.setAttribute('r',w<60?1.8:2.6);
       signal.baseline.setAttribute('x2',w);
       signal.baseline.setAttribute('y1',h/2);
       signal.baseline.setAttribute('y2',h/2);
     }
-    wires();
+    if(details.open)wires();
     if(lastIndex>=0) historyPlots(samples[lastIndex].history);
   }
   function tick(now){
@@ -172,9 +193,8 @@
     });
   }
   toggle('#correct',state=>{
-    on=state; $('.test').classList.toggle('bypass',!on);
+    on=state; document.body.classList.toggle('bypass',!on);
     $('#network-state').textContent=on?'LSTM correction':'LSTM off';
-    wires();
   });
   toggle('#observations',state=>{observed=state;$('.test').classList.toggle('no-obs',!state);});
   play.onclick=()=>{if(!playing && time>=duration)time=0;playing=!playing;sync();};
@@ -186,6 +206,20 @@
   chapters.forEach(b=>b.addEventListener('click',()=>inspect(Number(b.dataset.sample))));
   clock.addEventListener('input',()=>inspect(clock.valueAsNumber));
   clock.addEventListener('pointerdown',()=>{playing=false;sync();});
+  const graph=$('#errors');
+  function scrub(e) {
+    const {left,right}=chartInsets;
+    const dx=e.clientX-graph.getBoundingClientRect().left-left;
+    const fraction=Math.min(1,Math.max(0,dx/(plot.w-left-right)));
+    inspect(Math.round(duration*fraction*10)/10);
+  }
+  graph.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    graph.setPointerCapture(e.pointerId);scrub(e);
+  });
+  graph.addEventListener('pointermove',e=>{
+    if(graph.hasPointerCapture(e.pointerId))scrub(e);
+  });
   $('#about-model').onclick=()=>{
     resume=playing;playing=false;sync();
     const p=samples[lastIndex], latest=p.history.at(-1);
@@ -195,6 +229,8 @@
       cell.textContent=value(latest[i])+(motionCols.includes(i)?' m/s':' m');
     });
     details.showModal();
+    details.scrollTop=0;
+    layoutDiagram();
   };
   $('#close-model').onclick=()=>details.close();
   details.addEventListener('close',()=>{playing=resume;sync();});
@@ -202,15 +238,16 @@
   document.addEventListener('visibilitychange',sync);
   function resizeScene() {
     track=fit($('#track'));plot=fit($('#errors'));
+    const top=$('.track-bar').offsetHeight, bottom=$('.insets').offsetTop;
+    track.space={top,bottom,gutter:$('.insets').offsetLeft+$('.inset').offsetLeft};
     draw(true);
   }
   layoutDiagram();
   resizeScene();
   const diagramResize=new ResizeObserver(layoutDiagram);
-  for(const node of ['.routing','.sequence','.split','#channels svg']) diagramResize.observe($(node));
+  for(const node of document.querySelectorAll('.routing,.sequence,.split,.channels svg'))diagramResize.observe(node);
   const sceneResize=new ResizeObserver(resizeScene);
-  sceneResize.observe($('.scene'));
-  sceneResize.observe($('.plot'));
+  for(const node of document.querySelectorAll('.scene,.plot,.insets,.track-bar'))sceneResize.observe(node);
   new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;sync();}).observe($('.test'));
   sync();
 })();
