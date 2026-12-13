@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="styles.css?v=footer-1">
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="study.css?v=cann-1">
-  <link rel="stylesheet" href="cann/math.css?v=field-2">
-  <script src="cann/model.js?v=field-2" defer></script>
-  <script src="cann/surface.js?v=field-1" defer></script>
-  <script src="cann/demo.js?v=field-2" defer></script>
+  <link rel="stylesheet" href="cann/math.css?v=field-3">
+  <script src="cann/model.js?v=field-3" defer></script>
+  <script src="cann/surface.js?v=field-3" defer></script>
+  <script src="cann/demo.js?v=field-3" defer></script>
   <script src="script.js?v=figures-1" defer></script>
 </head>
 <body class="cann field-demo">
@@ -39,48 +39,40 @@
           <button type="button" role="switch" id="input" aria-checked="true">External input</button>
         </div>
       </div>
-      <div class="main-view">
-        <figure class="plate">
-          <div class="stage">
-            <canvas id="surface" tabindex="0" role="button" aria-label="Neural activity surface. Click or drag to apply an observation. Use arrow keys and Enter to place a stimulus."></canvas>
-          </div>
-          <figcaption class="surface-caption">
-            <button id="view" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 22 20"><ellipse cx="11" cy="10" rx="10" ry="7"/><ellipse cx="11" cy="10" rx="6.4" ry="4.3"/><ellipse cx="11" cy="10" rx="2.5" ry="1.7"/></svg><span>Top view</span></button>
+      <div class="scene">
+        <div class="stage">
+          <canvas id="surface" tabindex="0" role="button" aria-label="Neural activity surface. Click or drag to apply an observation. Use arrow keys and Enter to place a stimulus."></canvas>
+        </div>
+        <div class="insets">
+          <section class="inset dynamics" aria-labelledby="dynamics-title">
+            <div class="heading">
+              <h2 id="dynamics-title">Field dynamics <i>at μₜ</i></h2>
+              <button type="button" id="about" aria-haspopup="dialog" aria-controls="details" aria-label="Model details"><span>Model details</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>
+            </div>
+            <div class="equation" role="group" aria-label="Terms of the neural field equation evaluated at the decoded position">
+              <div class="change"><i>τ<span class="frac"><span>∂U</span><span>∂t</span></span></i><span>Change</span><b id="change"></b></div>
+              <span>=</span>
+              <div class="flow"><i>−τ<strong>v</strong>·∇U</i><span>Advection</span><b id="flow"></b></div>
+              <div><i>−U</i><span>Leak</span><b id="leak"></b></div>
+              <span>+</span>
+              <div><i>R</i><span>Recurrent</span><b id="feedback"></b></div>
+              <span>+</span>
+              <div class="cue"><i>I<sub>ext</sub></i><span>Input</span><b id="cue"></b></div>
+            </div>
+          </section>
+          <div class="surface-caption">
+            <button type="button" id="view" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 22 20"><ellipse cx="11" cy="10" rx="10" ry="7"/><ellipse cx="11" cy="10" rx="6.4" ry="4.3"/><ellipse cx="11" cy="10" rx="2.5" ry="1.7"/></svg><span>Top view</span></button>
             <span id="hint">Drag on the plane to move the input</span>
-          </figcaption>
-        </figure>
-        <section class="math" aria-labelledby="dynamics-title">
-          <div class="heading">
-            <h2 id="dynamics-title">Field dynamics</h2>
-            <button id="about" aria-haspopup="dialog">Model details <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>
           </div>
-          <div class="equation" role="group" aria-label="Choose a term to plot along the cross-section">
-            <button data-term="change" aria-pressed="true"><i>τ<span class="frac"><span>∂U</span><span>∂t</span></span></i><span>Change</span></button>
-            <b>=</b>
-            <button data-term="flow" aria-pressed="false"><i>−τ <strong>v</strong>·∇U</i><span>Advection</span></button>
-            <button data-term="leak" aria-pressed="false"><i>−U</i><span>Leak</span></button>
-            <b>+</b>
-            <button data-term="feedback" aria-pressed="false"><i>R</i><span>Recurrent</span></button>
-            <b>+</b>
-            <button data-term="cue" aria-pressed="false"><i>I<sub>ext</sub></i><span>Input</span></button>
-          </div>
-          <figure class="profile">
-            <figcaption>
-              <span><i>x₂</i> = <b id="slice"></b></span>
-              <span class="key estimate">Activity</span>
-              <span class="key term"><span id="term-name">Change</span><b id="term-peak" hidden></b></span>
-            </figcaption>
-            <div class="canvas-wrap"><canvas id="section" role="img" aria-label="Cross-section of activity and the selected term through the estimated position"></canvas></div>
-          </figure>
-          <figure class="speed">
-            <figcaption>
-              <span>Speed</span>
+          <figure class="inset speed">
+            <figcaption class="heading">
+              <h2>Speed</h2>
               <span class="key state">True <b id="true-speed"></b></span>
               <span class="key motion-speed">Self-motion <b id="motion-speed"></b></span>
             </figcaption>
             <div class="canvas-wrap"><canvas id="speed" role="img" aria-label="True and self-motion speeds in grid units per second. Shading shows excess speed. The purple line stops while self-motion is off. Drag to seek."></canvas></div>
           </figure>
-        </section>
+        </div>
       </div>
       <div class="transport">
         <button id="play" type="button" aria-label="Pause">
@@ -89,7 +81,7 @@
         <div class="timeline">
           <input type="range" id="clock" min="0" max="20" step="any" value="0" aria-label="Simulation time">
           <div class="chapters" role="group" aria-label="Inspect a phase">
-            <button data-jump="3.3">Prediction</button>
+            <button data-jump="3.3" aria-label="Prediction with speed bias"><span>Prediction with </span>speed bias</button>
             <button data-jump="5.5">Correction</button>
             <button data-jump="12.5">Conflict</button>
             <button data-jump="16.8">Recovery</button>
@@ -101,19 +93,18 @@
       </div>
       <figure class="tracking">
         <figcaption>
-          <h2>Position estimate</h2>
-          <span class="axes" role="group" aria-label="State coordinate">
+          <h2>Position error</h2>
+          <span class="axes" role="group" aria-label="Error measure">
+            <button data-axis="xy" aria-pressed="true" aria-label="2D distance">2D</button>
             <button data-axis="x" aria-pressed="false">x₁</button>
-            <button data-axis="y" aria-pressed="true">x₂</button>
+            <button data-axis="y" aria-pressed="false">x₂</button>
           </span>
           <span class="legend">
-            <span class="key state">True state <b id="true"></b></span>
-            <span class="key obs">Observation <b id="measured"></b></span>
             <span class="key motion-only" id="motion-key">Motion only <b id="pred"></b></span>
             <span class="key estimate">U² estimate <b id="est"></b></span>
           </span>
         </figcaption>
-        <div class="canvas-wrap"><canvas id="history" aria-label="True state, position observations and the U squared centroid over time. The dashed purple line shows uninterrupted self-motion alone for comparison. Drag to seek."></canvas></div>
+        <div class="canvas-wrap"><canvas id="history" role="img" aria-label="Position error in grid units. The dashed purple line shows uninterrupted self-motion alone. The teal line shows the U squared estimate. Drag to seek."></canvas></div>
       </figure>
       <noscript>Enable JavaScript to run the simulation.</noscript>
       <div class="replay-footer">
@@ -137,7 +128,7 @@
         <mfrac><mrow><mi>J</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow>
         <mrow><mi>b</mi><mo>+</mo><mi>κ</mi><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow></mfrac>
       </math>
-      <p>The Gaussian kernel <i>K</i> spreads excitation to nearby neurons. The denominator limits growth across the field. Dragging on the plane temporarily moves the orange input. Selecting Input or Recurrent shows its peak across the grid.</p>
+      <p>The Gaussian kernel <i>K</i> spreads excitation to nearby neurons. The denominator limits growth across the field. Dragging on the plane temporarily moves the orange input. The numbers under the equation show the signed contributions at the decoded position μₜ.</p>
       <h3>Reading the estimate</h3>
       <math display="block" aria-label="The estimated position is the center of mass of the firing rates, with each rate equal to U squared">
         <msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>U</mi><mi>i</mi><mn>2</mn></msubsup>
@@ -145,7 +136,7 @@
         <mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub></mrow>
         <mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub></mrow></mfrac>
       </math>
-      <p>Each neuron votes for its position with weight <i>U²</i>. The marker <i>μₜ</i> shows the weighted center, which can lie between peaks. The cross marks the true position and the arrow shows the velocity signal. The section follows <i>μₜ</i> or, with Input selected, the observation. Teal shading in the position plot shows the gap between the estimate and the true position along the selected axis.</p>
+      <p>Each neuron votes for its position with weight <i>U²</i>. The marker <i>μₜ</i> shows the weighted center, which can lie between peaks. The cross marks the true position and the arrow shows the velocity signal. Position error is the distance to the true position in grid units. Select <i>x₁</i> or <i>x₂</i> to see the absolute error along one axis.</p>
       <p class="note">This simulation uses a simplified field on a 65 × 41 grid. Each 1/30 s step translates the activity before applying the reaction. The illustrative parameters are τ = 0.5 s, J = 1.90 and an input amplitude of 1.15.</p>
     </dialog>
     <article class="study" id="paper" tabindex="-1" aria-labelledby="paper-title" data-paper-slug="bayesian-cann">

@@ -63,6 +63,30 @@ const Field = (() => {
     return {x:padded('x'),y:padded('y')};
   }
   const bound=(x,r)=>min(r,max(-r,x));
+  function positionError(p,truth,axis){
+    const dx=p.x-truth.x,dy=p.y-truth.y;
+    return axis==='x'?Math.abs(dx):axis==='y'?Math.abs(dy):Math.hypot(dx,dy);
+  }
+  // The centroid usually lies between grid cells. Interpolate the individual
+  // right-hand-side terms there, including central differences for advection.
+  function termsAtEstimate(s){
+    const {u,estimate,vx,vy}=s;
+    const x=min(nx-1,max(0,estimate.x/step+(nx-1)/2));
+    const y=min(ny-1,max(0,estimate.y/step+(ny-1)/2));
+    const i=min(nx-2,floor(x)),j=min(ny-2,floor(y));
+    let flow=0,leak=0,feedback=0,cue=0;
+    for(let a=i;a<=i+1;a++)for(let b=j;b<=j+1;b++){
+      const w=(1-Math.abs(x-a))*(1-Math.abs(y-b)),k=b*nx+a;
+      const l=a===0?k:k-1,r=a===nx-1?k:k+1;
+      const lo=b===0?k:k-nx,hi=b===ny-1?k:k+nx;
+      const dx=(u[r]-u[l])/((r-l)*step),dy=(u[hi]-u[lo])/((hi-lo)/nx*step);
+      flow-=w*tau*(vx*dx+vy*dy);
+      leak-=w*u[k];
+      feedback+=w*s.recurrent[k];
+      cue+=w*s.drive[k];
+    }
+    return {change:flow+leak+feedback+cue,flow,leak,feedback,cue};
+  }
   function create() {
     // Keep the numerical boundary outside the displayed grid. Public arrays
     // use the simpler, unpadded address j * nx + i.
@@ -261,6 +285,6 @@ const Field = (() => {
     save();
     return {state,mode,history,get frame(){return frame},stimulus,toggle,pulse,advance,seek,restart};
   }
-  return {nx,ny,step,dt,duration,limit,tau,create,createSession,positionBounds};
+  return {nx,ny,step,dt,duration,limit,tau,create,createSession,positionBounds,positionError,termsAtEstimate};
 })();
 if(typeof module!=='undefined') module.exports=Field;

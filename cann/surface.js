@@ -4,19 +4,34 @@ const Surface=(()=>{
   const {nx,ny,step}=Field, X=(nx-1)*step/2,Y=(ny-1)*step/2;
   const {min,max,abs,round,floor}=Math;
   const ink='#294947',teal='#016760',amber='#be5313',paper='#f7f4ea';
-  function project(w,h,flat,maxLift=Infinity){
+  function project(w,h,flat,header=null,maxLift=Infinity){
     const small=w<520;
-    const slant=flat?0:.39, tilt=flat?0:.22;
-    const sx=flat?min((w-65)/(2*X),(h-53)/(2*Y)):(w-(small?47:79))/(2*(X+slant*Y));
-    const sy=flat?sx:(h-48)*.65/(2*(Y+tilt*X));
-    const lift=flat?0:min(sx*1.8,(h-43)*.275,maxLift);
-    const x0=w/2+2,y0=flat?h/2-3:h-31-sy*(Y+tilt*X);
+    // On a wide screen the front corner falls between the two insets.
+    const wide=w>840;
+    const slant=flat?0:wide?1.16:.58, tilt=flat?0:wide?.41:.33;
+    const x0=w/2+2;
+    // A rectangular plan needs both corners clear. The oblique view can
+    // raise just the far corner and the moving peaks into the center gap.
+    const planHalf=(h-53)*X/(2*Y);
+    const inset=flat&&header&&(x0-planHalf-22<header.left||x0+planHalf>header.right)?header.height:0;
+    const sx=flat?min((w-65)/(2*X),(h-inset-53)/(2*Y)):(w-(small?47:79))/(2*(X+slant*Y));
+    const back=header?max(38,.105*h):max(32,.16*h);
+    const depth=h-31-back;
+    const sy=flat?sx:depth/(2*(Y+tilt*X));
+    const y0=flat?(h+inset)/2-3:h-31-depth/2;
+    const axisBase=y0+sy*(Y-tilt*X);
+    const axisLimit=header?(axisBase-header.height-24)/2:Infinity;
+    // Leave room for a two-unit peak in the back half of the normal path.
+    const peakLimit=(y0-.14*depth-18)/2;
+    const lift=flat?0:min(sx*1.8,peakLimit,axisLimit,maxLift);
     const P=(x,y,z=0)=>[x0+sx*(x+slant*y),y0+sy*(tilt*x-y)-lift*z];
     function invert(x,y) {
       const a=(x-x0)/sx,b=(y-y0)/sy;
       return [(a+slant*b)/(1+slant*tilt),(tilt*a-b)/(1+slant*tilt)];
     }
-    return {P,invert,sx,sy,lift,small,flat,w,h};
+    const axisEnd=P(-X,Y);
+    const x2Label=[axisEnd[0]+(flat?-14:wide?-23:22),axisEnd[1]-(flat?8:10)];
+    return {P,invert,sx,sy,lift,small,flat,w,h,x2Label,header};
   }
   function stroke(g,points,color,weight=1,dash=[]){
     if(points.length<2)return;
@@ -40,7 +55,7 @@ const Surface=(()=>{
     g.fillStyle=color;g.fillText(text,x,y);
   }
   const gridX=i=>-X+i*step,gridY=j=>-Y+j*step;
-  function axes(g,{P,small,flat,w,h,sy,lift}){
+  function axes(g,{P,small,flat,x2Label,lift,header}){
     const font='italic '+(small?15:19)+'px Cambria,Georgia,serif',num=(small?10:11)+'px "Segoe UI",sans-serif';
     const O=P(-X,-Y),a=P(X,-Y),b=P(-X,Y);
     const shift=(p,x,y)=>[p[0]+x,p[1]+y];
@@ -73,14 +88,14 @@ const Surface=(()=>{
     arrow(g,O,shift(a,small?8:13,flat?0:1),ink);
     arrow(g,O,shift(b,flat?0:8,flat?-9:-6),ink);
     label(g,'x₁',shift(a,small?9:21,flat?0:5),ink,font,'left');
-    label(g,'x₂',shift(b,flat?-14:22,flat?-8:-10),ink,font);
+    label(g,'x₂',x2Label,ink,font);
     for(let y=-2;y<=2;y+=2){
       const p=P(X,y);
       stroke(g,[p,shift(p,4,.5)],'#62807a');
       label(g,String(y).replace('-','−'),shift(p,9,0),'#5a736d',num,'left');
     }
     if(!flat){
-      const end=[O[0],max(22,O[1]-lift*2.25)];
+      const end=[O[0],max((header?.height||0)+16,22,O[1]-lift*2.25)];
       arrow(g,O,end,ink);
       label(g,'U',shift(end,-3,-12),ink,font);
       for(const z of [1,2]) {
@@ -162,7 +177,7 @@ const Surface=(()=>{
       }
     }
   }
-  function velocityArrow(g,view,s,base,emphasis,occupied){
+  function velocityArrow(g,view,s,base,occupied){
     if(!s.motionSpeed)return;
     const {P,w,h,small}=view;
     const {estimate,vx,vy,trueSpeed,motionSpeed}=s;
@@ -176,8 +191,8 @@ const Surface=(()=>{
     const along=f=>[base[0]+dx*f,base[1]+dy*f];
     const start=along(5/d),split=along(trueSpeed/motionSpeed);
     const excess=round(100*(motionSpeed/trueSpeed-1));
-    const normal=emphasis?'#34649f':'#374f60',purple='#775499';
-    const weight=emphasis?2.6:2;
+    const normal='#374f60',purple='#775499';
+    const weight=2;
     arrow(g,start,end,paper,weight+2.4);
     arrow(g,start,end,excess?purple:normal,weight);
     if(excess){
@@ -185,26 +200,32 @@ const Surface=(()=>{
       dot(g,split,small?2.5:3,normal,paper,1.1);
     }
     const font='600 '+(small?11:13)+'px "Segoe UI",Arial,sans-serif';
-    const caption=excess?'+'+excess+'%':'v';
+    const caption=excess?'Speed +'+excess+'%':'v';
     const type=excess?font:'italic '+(small?15:19)+'px Cambria,Georgia,serif';
     g.font=type;
     const half=g.measureText(caption).width/2;
     const x=min(w-half-3,end[0]+7+half);
-    const y=max(11,min(h-11,end[1]+(x-half<end[0]+3?-13:2)));
+    let y=max(11,min(h-11,end[1]+(x-half<end[0]+3?-13:2)));
+    if(small)for(const tick of [-2,0,2]){
+      const [tx,ty]=P(X,tick);
+      if(abs(tx+14-x)<half+7&&abs(ty-y)<12)y=max(11,ty-14);
+    }
     label(g,caption,[x,y],excess?purple:normal,type);
     occupied.push([x,y,half]);
   }
-  function draw(canvas,view,s,hist,cursor,j,term){
+  function draw(canvas,view,s,hist,cursor,activityAtEstimate){
     const {g,w,h}=canvas,{peak,estimate,cue,u,drive}=s;
-    // An input at the far edge can build a high peak. Rescale the vertical
-    // axis only if a peak would leave the frame. Ground coordinates stay fixed.
+    // Keep manually placed peaks clear of the controls without reserving
+    // the whole header row. Ground coordinates stay fixed during a drag.
+    const {header}=view;
+    const topAt=(x,pad=0)=>header&&(x-pad<header.left||x+pad>header.right)?header.height:0;
     if(!view.flat){
       let limit=view.lift;
-      for(let k=0;k<u.length;k++)if(max(u[k],drive[k])>.85){
-        const y=view.P(gridX(k%nx),gridY(floor(k/nx)))[1];
-        limit=min(limit,(y-17)/max(u[k],drive[k]));
+      for(let k=0;k<u.length;k++)if(max(u[k],drive[k])>.1){
+        const [x,y]=view.P(gridX(k%nx),gridY(floor(k/nx)));
+        limit=min(limit,(y-topAt(x)-17)/max(u[k],drive[k]));
       }
-      if(limit<view.lift)view=project(w,h,false,limit);
+      if(limit<view.lift)view=project(w,h,false,header,limit);
     }
     const {P,flat,small}=view;
     g.clearRect(0,0,w,h);
@@ -216,16 +237,6 @@ const Surface=(()=>{
     if(cue) {
       for(const z of [.1,.5,.86])isoline(g,P,drive,z*cue.value,flat?'#c96018cf':'#d4773287',1.1);
       mesh(g,view,drive,cue.value);
-    }
-    // The highlighted cut and the equation panel use the same sampled row.
-    const profile=[];
-    for(let i=0;i<nx;i++)profile.push(P(gridX(i),gridY(j),u[j*nx+i]));
-    stroke(g,profile,'#fffcf1ac',3.6);
-    stroke(g,profile,teal,flat?1.1:2,flat?[5,4]:[]);
-    if(cue&&!flat){
-      const row=round((cue.y+Y)/step),curve=[];
-      for(let i=0;i<nx;i++)if(drive[row*nx+i]>.004)curve.push(P(gridX(i),gridY(row),drive[row*nx+i]));
-      stroke(g,curve,'#fff5dae3',3.8);stroke(g,curve,amber,2);
     }
     const path=[];
     for(const p of hist.slice(-120)){
@@ -239,11 +250,7 @@ const Surface=(()=>{
     // In a split field the U² centroid can lie between the two summits.
     // Project vertically from the surface above μ, never from the tallest peak.
     if(!flat){
-      const ix=min(nx-1,max(0,(estimate.x+X)/step)),iy=min(ny-1,max(0,(estimate.y+Y)/step));
-      const i=min(nx-2,floor(ix)),r=min(ny-2,floor(iy)),a=r*nx+i;
-      const interp=k=>u[k]+(ix-i)*(u[k+1]-u[k]);
-      const value=interp(a)*(1-(iy-r))+interp(a+nx)*(iy-r);
-      stroke(g,[P(estimate.x,estimate.y,value),base],'#0d5856cc',1.3,[3,4]);
+      stroke(g,[P(estimate.x,estimate.y,activityAtEstimate),base],'#0d5856cc',1.3,[3,4]);
     }
     dot(g,base,4.5,paper,teal,1.8);dot(g,base,1.9,teal);
     const truth=P(s.truth.x,s.truth.y);
@@ -255,18 +262,18 @@ const Surface=(()=>{
     const target=cue&&P(cue.x,cue.y,cue.value);
     // Keep annotations on opposite sides even when the two peaks coincide.
     const direction=target&&target[0]>top[0]+12?-1:1;
-    const axisEnd=P(-X,Y);
-    const occupied=[[axisEnd[0]+(flat?-14:22),axisEnd[1]-10,9]];
+    const occupied=[[...view.x2Label,9]];
     const note=(pos,dir,name,color)=>{
       const [x,y]=pos,reach=small?22:34;
       g.font=type;
       const half=g.measureText(name).width/2;
       let dy=-18;
-      placement: for(const shift of [-18,-38,18,38]){
+      placement: for(const shift of [-18,-38,-6,18,38]){
         if(y+shift<11||y+shift>h-11)continue;
         for(const side of [dir,-dir]){
           const center=x+side*(reach+4+half);
           if(center-half<3||center+half>w-3)continue;
+          if(y+shift<topAt(center,half)+11)continue;
           if(occupied.some(([cx,cy,r])=>abs(cx-center)<r+half+5&&abs(cy-y-shift)<19))continue;
           occupied.push([center,y+shift,half]);
           dir=side;dy=shift;break placement;
@@ -277,9 +284,13 @@ const Surface=(()=>{
       dot(g,pos,small?3.1:3.8,color,paper);
       label(g,name,[endX+4*dir,y+dy],color,type,dir===1?'left':'right');
     };
-    velocityArrow(g,view,s,base,term==='flow',occupied);
+    velocityArrow(g,view,s,base,occupied);
     note(top,direction,flat?'μₜ':'U',teal);
-    if(!flat)label(g,'μₜ',[base[0]+4,base[1]+17],teal,type);
+    if(!flat){
+      const tip=P(estimate.x+s.vx,estimate.y+s.vy);
+      const side=s.motionSpeed&&tip[1]>base[1]?(tip[0]>base[0]?-16:16):4;
+      label(g,'μₜ',[base[0]+side,base[1]+17],teal,type);
+    }
     if(cue){
       const origin=P(cue.x,cue.y);
       if(!flat)stroke(g,[origin,target],amber,1.35,[3,3]);
