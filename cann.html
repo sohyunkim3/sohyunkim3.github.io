@@ -6,22 +6,19 @@
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#f7f4ea">
   <title>2D Bayesian CANN | Sohyun Kim</title>
-  <meta name="description" content="Follow a fox along a woodland trail and see how a 2D Bayesian continuous attractor neural network combines self-motion and landmarks to estimate position.">
+  <meta name="description" content="Explore how a 2D Bayesian continuous attractor neural network combines self-motion and position observations to correct drift in a simulated neural field.">
   <link rel="canonical" href="https://sohyunkim3.github.io/cann.html">
   <script src="analytics.js" defer></script>
   <link rel="stylesheet" href="styles.css?v=footer-1">
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="study.css?v=cann-1">
-  <link rel="stylesheet" href="cann/cann.css?v=6447750">
-  <script src="cann/field.js" defer></script>
-  <script src="cann/space.js" defer></script>
-  <script src="cann/fox.js" defer></script>
-  <script src="cann/wood.js" defer></script>
-  <script src="cann/map.js" defer></script>
-  <script src="cann/demo.js" defer></script>
+  <link rel="stylesheet" href="cann/math.css?v=field-1">
+  <script src="cann/model.js?v=field-1" defer></script>
+  <script src="cann/surface.js?v=field-1" defer></script>
+  <script src="cann/demo.js?v=field-1" defer></script>
   <script src="script.js?v=figures-1" defer></script>
 </head>
-<body class="cann">
+<body class="cann field-demo">
   <a class="skip-link" href="#main">Skip to main content</a>
   <header id="top" tabindex="-1" class="site-header">
     <a class="site-name" href="index.html">Sohyun Kim</a>
@@ -34,101 +31,122 @@
     </nav>
   </header>
   <main id="main" tabindex="-1">
-    <section aria-labelledby="title" class="experiment">
+    <section class="experiment" aria-labelledby="title">
       <div class="lead">
         <h1 id="title">2D Bayesian CANN</h1>
-        <div class="switches" role="group" aria-label="Inputs to the neural map">
-          <button type="button" id="motion" role="switch" aria-checked="true">Self-motion</button>
-          <button type="button" id="landmarks" role="switch" aria-checked="true">Landmarks</button>
-          <button type="button" id="misread" role="switch" aria-checked="false">Misread B as C</button>
+        <div class="switches" role="group" aria-label="Neural field inputs">
+          <button type="button" role="switch" id="motion" aria-checked="true">Self-motion</button>
+          <button type="button" role="switch" id="input" aria-checked="true">External input</button>
         </div>
       </div>
-      <div class="views">
-        <figure>
-          <div class="stage"><canvas id="wood" role="img" aria-label="The fox looks at each landmark. A position cue appears in amber on the neural map. The teal ring shows the position estimate."></canvas></div>
-          <figcaption>
-            <h2>Physical space</h2>
-            <span class="legend">
-              <span class="vector">Self-motion</span><span class="ring">Estimate</span>
-              <span class="error" title="Distance between the fox and the estimate in neural grid spacings">Error <b id="error">0.0 cells</b></span>
-            </span>
+      <div class="main-view">
+        <figure class="plate">
+          <div class="stage">
+            <canvas id="surface" tabindex="0" role="button" aria-label="Neural activity surface. Click or drag to apply an observation. Use arrow keys and Enter to place a stimulus."></canvas>
+          </div>
+          <figcaption class="surface-caption">
+            <button id="view" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 22 20"><ellipse cx="11" cy="10" rx="10" ry="7"/><ellipse cx="11" cy="10" rx="6.4" ry="4.3"/><ellipse cx="11" cy="10" rx="2.5" ry="1.7"/></svg><span>Top view</span></button>
+            <span id="hint">Drag on the plane to move the input</span>
           </figcaption>
         </figure>
-        <figure>
-          <div class="stage"><canvas id="map" tabindex="0" role="button" aria-label="Stimulate the neural map" aria-describedby="hint keys"></canvas></div>
-          <figcaption>
-            <h2>Neural map</h2>
-            <span class="legend"><span class="bead">Activity</span><span class="stimulus">Position cue</span></span>
-          </figcaption>
-        </figure>
+        <section class="math" aria-labelledby="dynamics-title">
+          <div class="heading">
+            <h2 id="dynamics-title">Field dynamics</h2>
+            <button id="about" aria-haspopup="dialog">Model details <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>
+          </div>
+          <div class="equation" role="group" aria-label="Choose a term to plot along the cross-section">
+            <button data-term="change" aria-pressed="true"><i>τ<span class="frac"><span>∂U</span><span>∂t</span></span></i><span>Change</span></button>
+            <b>=</b>
+            <button data-term="flow" aria-pressed="false"><i>−τ <strong>v</strong>·∇U</i><span>Advection</span></button>
+            <button data-term="leak" aria-pressed="false"><i>−U</i><span>Leak</span></button>
+            <b>+</b>
+            <button data-term="feedback" aria-pressed="false"><i>R</i><span>Recurrent</span></button>
+            <b>+</b>
+            <button data-term="cue" aria-pressed="false"><i>I<sub>ext</sub></i><span>Input</span></button>
+          </div>
+          <figure class="profile">
+            <figcaption>
+              <span><i>x₂</i> = <b id="slice"></b></span>
+              <span class="key estimate">Activity</span>
+              <span class="key term"><span id="term-name">Change</span><b id="term-peak" hidden></b></span>
+            </figcaption>
+            <div class="canvas-wrap"><canvas id="section" role="img" aria-label="Cross-section of activity and the selected term through the estimated position"></canvas></div>
+          </figure>
+          <figure class="speed">
+            <figcaption>
+              <span>Speed</span>
+              <span class="key state">True <b id="true-speed"></b></span>
+              <span class="key motion-speed">Self-motion <b id="motion-speed"></b></span>
+            </figcaption>
+            <div class="canvas-wrap"><canvas id="speed" role="img" aria-label="True and self-motion speeds in grid units per second. The shaded gap shows excess speed. Drag to seek."></canvas></div>
+          </figure>
+        </section>
       </div>
       <div class="transport">
         <button id="play" type="button" aria-label="Pause">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5v14M17 5v14"/><path class="play" d="M6 4l13 8-13 8z"/></svg>
         </button>
         <div class="timeline">
-          <input type="range" id="clock" min="0" max="29.2" step="any" value="0" aria-label="Time along the trail">
-          <div class="chapters" role="group" aria-label="Jump to a scene">
-            <button aria-current="step">Walk</button>
-            <button>Marker A</button>
-            <button>Marker B</button>
-            <button>Marker C</button>
+          <input type="range" id="clock" min="0" max="20" step="any" value="0" aria-label="Simulation time">
+          <div class="chapters" role="group" aria-label="Inspect a phase">
+            <button data-jump="3.3">Prediction</button>
+            <button data-jump="5.5">Correction</button>
+            <button data-jump="12.5">Conflict</button>
+            <button data-jump="16.8">Recovery</button>
           </div>
-          <div class="walk-time" hidden aria-hidden="true"><span id="elapsed"></span><span id="lap"></span></div>
         </div>
         <button id="restart" type="button" aria-label="Restart" title="Restart">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10A8.5 8.5 0 1 1 5 17"/></svg>
         </button>
       </div>
-      <section class="dynamics" aria-labelledby="dynamics-title">
-        <div class="equations">
-          <h2 id="dynamics-title">Neural dynamics</h2>
-          <p id="motion-note">In this simulation, self-motion shifts the bump before each neuron updates.</p>
-          <math display="block" aria-label="Tau times the rate of change of activity equals leak plus recurrent input plus position input">
-            <mi>τ</mi>
-            <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>U</mi><mi>i</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
-            <mo>=</mo><mrow class="leak"><mo>−</mo><msub><mi>U</mi><mi>i</mi></msub></mrow>
-            <mo>+</mo><msub class="recurrent"><mi>R</mi><mi>i</mi></msub>
-            <mo>+</mo><msub class="input"><mi>I</mi><mi>i</mi></msub>
-          </math>
-          <math display="block" aria-label="Recurrent input is local excitation divided by global inhibition">
-            <msub class="recurrent"><mi>R</mi><mi>i</mi></msub><mo>=</mo>
-            <mfrac>
-              <mrow><mi>J</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow>
-              <mrow><mi>b</mi><mo>+</mo><mi>κ</mi><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow>
-            </mfrac>
-          </math>
-          <p>Nearby neurons reinforce one another. The denominator limits activity across the map.</p>
-        </div>
-        <div id="probe">
-          <div class="reading"><h3 id="cell">Neuron</h3><span id="tracking"></span></div>
-          <div class="trace-labels">
-            <span class="recurrent">Activity <i>U<sub>i</sub></i> <b id="activity"></b></span>
-            <span class="input">Cue <i>I<sub>i</sub></i> <b id="cue-level"></b></span>
-          </div>
-          <svg class="trace" viewBox="0 0 300 86" preserveAspectRatio="none" role="img" aria-label="Activity and position input at this neuron over the last four seconds">
-            <path class="gridline" d="M3 22H297M3 52H297M3 82H297M76.5 6V82M150 6V82M223.5 6V82"/>
-            <path id="activity-line" class="recurrent"/>
-            <path id="cue-line" class="input"/>
-            <circle id="activity-end" class="recurrent" r="3"/>
-            <circle id="cue-end" class="input" r="3"/>
-          </svg>
-          <div class="axis"><span>−4 s</span><span>Now</span></div>
-          <div class="terms">
-            <div class="leak"><span>Leak</span><i>−U<sub>i</sub></i><span class="bar"></span><b id="leak"></b></div>
-            <div class="recurrent"><span>Recurrent input</span><i>R<sub>i</sub></i><span class="bar"></span><b id="recurrent"></b></div>
-            <div class="input"><span>Position cue</span><i>I<sub>i</sub></i><span class="bar"></span><b id="input"></b></div>
-          </div>
-          <p id="hint">Tap the neural map to add a position cue.</p>
-          <span hidden id="keys">Use the arrow keys to choose a location, then press Enter or Space to stimulate it.</span>
-        </div>
-      </section>
+      <figure class="tracking">
+        <figcaption>
+          <h2>Position estimate</h2>
+          <span class="axes" role="group" aria-label="State coordinate">
+            <button data-axis="x" aria-pressed="false">x₁</button>
+            <button data-axis="y" aria-pressed="true">x₂</button>
+          </span>
+          <span class="legend">
+            <span class="key state">True state <b id="true"></b></span>
+            <span class="key obs">Observation <b id="measured"></b></span>
+            <span class="key motion-only" id="motion-key">Motion only <b id="pred"></b></span>
+            <span class="key estimate">U² estimate <b id="est"></b></span>
+          </span>
+        </figcaption>
+        <div class="canvas-wrap"><canvas id="history" aria-label="True state, position observations and the U squared centroid over time. When both inputs are on, the dashed purple trace shows motion alone. Drag to seek."></canvas></div>
+      </figure>
       <noscript>Enable JavaScript to run the simulation.</noscript>
       <div class="replay-footer">
-        <a class="demo-return" href="publications.html#cann"><span class="link-arrow arrow-left" aria-hidden="true"></span> <span>Back to publications</span></a>
+        <a class="demo-return" href="publications.html#cann"><span class="link-arrow arrow-left" aria-hidden="true"></span> Back to publications</a>
         <a class="study-jump" href="#paper" data-study-jump>About this research <span class="link-arrow arrow-down" aria-hidden="true"></span></a>
       </div>
     </section>
+    <dialog id="details" aria-labelledby="model-title">
+      <div class="heading"><h2 id="model-title">Field model</h2><button id="close">Close</button></div>
+      <h3>Moving the activity</h3>
+      <p>Self-motion shifts activity across the grid. From 0 to 5 seconds, the velocity signal overstates the speed and the estimate drifts. Position observations begin at 5 seconds. From 10 to 15 seconds, the speed is overestimated again while the observations keep their usual noise level.</p>
+      <p>The purple part of the velocity arrow shows the excess speed relative to the true speed. The shaded gap in the speed plot tracks this difference in grid units per second. The dashed purple line in the position plot shows the estimate from self-motion alone. Switching either input replays the simulation up to the current time.</p>
+      <h3>Updating the field</h3>
+      <math display="block" aria-label="Tau times the material derivative of U equals negative U plus R plus external input">
+        <mi>τ</mi><mo>(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>U</mi><mo>+</mo><mi mathvariant="bold">v</mi><mo>·</mo><mo>∇</mo><mi>U</mi><mo>)</mo>
+        <mo>=</mo><mo>−</mo><mi>U</mi><mo>+</mo><mi>R</mi><mo>+</mo><msub><mi>I</mi><mtext>ext</mtext></msub>
+      </math>
+      <math display="block" aria-label="Local excitation divided by global inhibition">
+        <msub><mi>R</mi><mi>i</mi></msub><mo>=</mo>
+        <mfrac><mrow><mi>J</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow>
+        <mrow><mi>b</mi><mo>+</mo><mi>κ</mi><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow></mfrac>
+      </math>
+      <p>The Gaussian kernel <i>K</i> spreads excitation to nearby neurons. The denominator limits growth across the field. Dragging on the plane temporarily moves the orange input. Selecting Input or Recurrent shows its peak across the grid.</p>
+      <h3>Reading the estimate</h3>
+      <math display="block" aria-label="The estimated position is the center of mass of the firing rates, with each rate equal to U squared">
+        <msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>U</mi><mi>i</mi><mn>2</mn></msubsup>
+        <mo>,</mo><mspace width=".7em"/><msub><mi mathvariant="bold">μ</mi><mi>t</mi></msub><mo>=</mo>
+        <mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub></mrow>
+        <mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub></mrow></mfrac>
+      </math>
+      <p>Each neuron votes for its position with weight <i>U²</i>. The marker <i>μₜ</i> shows the weighted center, which can lie between peaks. The cross marks the true position and the arrow shows the velocity signal. The section follows <i>μₜ</i> or, with Input selected, the observation. Teal shading in the position plot shows the gap between the estimate and the true position along the selected axis.</p>
+      <p class="note">This simulation uses a simplified field on a 65 × 41 grid. Each 1/30 s step translates the activity before applying the reaction. The illustrative parameters are τ = 0.5 s, J = 1.90 and an input amplitude of 1.15.</p>
+    </dialog>
     <article class="study" id="paper" tabindex="-1" aria-labelledby="paper-title" data-paper-slug="bayesian-cann">
       <div class="page">
         <header class="study-heading">
