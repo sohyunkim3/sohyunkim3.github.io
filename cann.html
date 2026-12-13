@@ -12,11 +12,11 @@
   <link rel="stylesheet" href="styles.css?v=footer-1">
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="study.css?v=cann-1">
-  <link rel="stylesheet" href="cann/math.css?v=field-3">
+  <link rel="stylesheet" href="cann/math.css?v=field-4">
   <script src="cann/model.js?v=field-3" defer></script>
   <script src="cann/surface.js?v=field-3" defer></script>
-  <script src="cann/demo.js?v=field-3" defer></script>
-  <script src="script.js?v=figures-1" defer></script>
+  <script src="cann/demo.js?v=field-4" defer></script>
+  <script src="script.js?v=bookmarks-1" defer></script>
 </head>
 <body class="cann field-demo">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -47,7 +47,6 @@
           <section class="inset dynamics" aria-labelledby="dynamics-title">
             <div class="heading">
               <h2 id="dynamics-title">Field dynamics <i>at μₜ</i></h2>
-              <button type="button" id="about" aria-haspopup="dialog" aria-controls="details" aria-label="Model details"><span>Model details</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>
             </div>
             <div class="equation" role="group" aria-label="Terms of the neural field equation evaluated at the decoded position">
               <div class="change"><i>τ<span class="frac"><span>∂U</span><span>∂t</span></span></i><span>Change</span><b id="change"></b></div>
@@ -112,33 +111,6 @@
         <a class="study-jump" href="#paper" data-study-jump>About this research <span class="link-arrow arrow-down" aria-hidden="true"></span></a>
       </div>
     </section>
-    <dialog id="details" aria-labelledby="model-title">
-      <div class="heading"><h2 id="model-title">Field model</h2><button id="close">Close</button></div>
-      <h3>Moving the activity</h3>
-      <p>Self-motion shifts activity across the grid. From 0 to 5 seconds, the velocity signal overstates the speed and the estimate drifts. Position observations begin at 5 seconds. From 10 to 15 seconds, the speed is overestimated again while the observations keep their usual noise level.</p>
-      <p>The purple part of the velocity arrow and the shading in the speed plot show the excess speed. The dashed purple line in the position plot shows what the estimate would be with uninterrupted self-motion alone.</p>
-      <p>Switches take effect on the next step. Drag the timeline to replay your changes. Restart begins a fresh run with the current switch settings.</p>
-      <h3>Updating the field</h3>
-      <math display="block" aria-label="Tau times the material derivative of U equals negative U plus R plus external input">
-        <mi>τ</mi><mo>(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>U</mi><mo>+</mo><mi mathvariant="bold">v</mi><mo>·</mo><mo>∇</mo><mi>U</mi><mo>)</mo>
-        <mo>=</mo><mo>−</mo><mi>U</mi><mo>+</mo><mi>R</mi><mo>+</mo><msub><mi>I</mi><mtext>ext</mtext></msub>
-      </math>
-      <math display="block" aria-label="Local excitation divided by global inhibition">
-        <msub><mi>R</mi><mi>i</mi></msub><mo>=</mo>
-        <mfrac><mrow><mi>J</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow>
-        <mrow><mi>b</mi><mo>+</mo><mi>κ</mi><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>U</mi><mi>j</mi><mn>2</mn></msubsup></mrow></mfrac>
-      </math>
-      <p>The Gaussian kernel <i>K</i> spreads excitation to nearby neurons. The denominator limits growth across the field. Dragging on the plane temporarily moves the orange input. The numbers under the equation show the signed contributions at the decoded position μₜ.</p>
-      <h3>Reading the estimate</h3>
-      <math display="block" aria-label="The estimated position is the center of mass of the firing rates, with each rate equal to U squared">
-        <msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>U</mi><mi>i</mi><mn>2</mn></msubsup>
-        <mo>,</mo><mspace width=".7em"/><msub><mi mathvariant="bold">μ</mi><mi>t</mi></msub><mo>=</mo>
-        <mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub></mrow>
-        <mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub></mrow></mfrac>
-      </math>
-      <p>Each neuron votes for its position with weight <i>U²</i>. The marker <i>μₜ</i> shows the weighted center, which can lie between peaks. The cross marks the true position and the arrow shows the velocity signal. Position error is the distance to the true position in grid units. Select <i>x₁</i> or <i>x₂</i> to see the absolute error along one axis.</p>
-      <p class="note">This simulation uses a simplified field on a 65 × 41 grid. Each 1/30 s step translates the activity before applying the reaction. The illustrative parameters are τ = 0.5 s, J = 1.90 and an input amplitude of 1.15.</p>
-    </dialog>
     <article class="study" id="paper" tabindex="-1" aria-labelledby="paper-title" data-paper-slug="bayesian-cann">
       <div class="page">
         <header class="study-heading">

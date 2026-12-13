@@ -296,6 +296,18 @@ if (document.body.classList.contains('home')) {
   window.addEventListener('hashchange', followHomeBookmark);
 }
 
+// The railway handles its own navigation. The other demos default to Publications.
+if (document.body.matches('.cann, .replay, .lstm') && new URLSearchParams(location.search).get('from') === 'home') {
+  const nav = document.querySelector('.site-header nav');
+  const home = nav.querySelector('a[href$="index.html"]');
+  nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  home.setAttribute('aria-current', 'location');
+  for (const link of document.querySelectorAll('.demo-return')) {
+    link.href = home.href;
+    link.replaceChildren(link.querySelector('.link-arrow'), 'Back to home');
+  }
+}
+
 // Only visitors landing on the paper need a pointer to the demo above it.
 const demoShortcut = document.querySelector('.study-links [data-study-jump]');
 if (demoShortcut) {

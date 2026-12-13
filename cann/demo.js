@@ -12,10 +12,10 @@
   // the same reference curve and scale when changing the live inputs.
   const reference=Field.create(), motionTrace=[reference.get().estimate];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const play=$('#play'),clock=$('#clock'),details=$('#details'),surface=$('#surface');
+  const play=$('#play'),clock=$('#clock'),surface=$('#surface');
   const chapters=all('[data-jump]'), axes=all('[data-axis]');
   let axis=axes.find(b=>b.getAttribute('aria-pressed')==='true').dataset.axis;
-  let flat=false,playing=!reduced,resume=false;
+  let flat=false,playing=!reduced;
   let scene,plot,speeds,view,cursor=null,held=null,stopAt=null;
   let raf=0,last=0,lag=0,visible=true;
   function restart(){
@@ -254,10 +254,6 @@
     else return;
     e.preventDefault();
   };
-  $('#about').onclick=()=>{resume=playing;playing=false;sync();details.showModal();details.scrollTop=0};
-  $('#close').onclick=()=>details.close();
-  details.onclose=()=>{playing=resume;sync()};
-  details.onclick=e=>{if(e.target===details&&!details.matches(':hover'))details.close()};
   document.addEventListener('visibilitychange',sync);
   resize();
   if(reduced)pauseAt(12.5);

@@ -52,9 +52,9 @@ awards/
 
 Edit news entries in `news.html` in reverse chronological order. Place photos in `assets/news/`.
 
-The miniature railway on the home page opens the wheelset demo at `index.html#wheelset`. The tracking demo is at `seeker.html`, spatial estimation at `cann.html`, and LSTM error compensation at `lstm.html`. Each demo has a paper section at `#paper`. The demos use illustrative data.
+The miniature railway on the home page opens the wheelset demo at `index.html#wheelset`. The home page also links to tracking at `seeker.html`, spatial estimation at `cann.html`, and LSTM error compensation at `lstm.html`. These three links use `?from=home` to return visitors to Home. Links from Publications return to the corresponding paper in the list. Each demo has a paper section at `#paper`. The demos use illustrative data.
 
-The CANN demo simulates a moving neural activity field and decodes position from the centroid of squared activity. During sensory conflict the velocity signal overstates speed while the position observations retain their usual noise level. The speed and position plots share the playback clock. Select a term in the equation to see its contribution along a cross-section.
+The CANN demo simulates a moving neural activity field and decodes position from the centroid of squared activity. During sensory conflict the velocity signal overstates speed while the position observations retain their usual noise level. The equation shows each term at the decoded position. The speed and position error plots share the playback clock.
 
 The LSTM demo uses a compact network trained on simulated vehicle motions. It reads 14 samples of measured positions and Kalman filter states. Its correction affects the reported position only. The filter keeps its internal state for the next prediction.
 

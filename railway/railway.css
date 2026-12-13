@@ -32,7 +32,7 @@
     isolation: isolate;
     overflow: clip;
   }
-  #skrail { grid-area: 1 / 1; min-height: var(--stage); }
+  #skrail { position: relative; grid-area: 1 / 1; min-height: var(--stage); }
   #skrail:not([hidden]) ~ .research {
     grid-area: 1 / 1;
     align-self: end;
@@ -73,7 +73,81 @@
   }
   .home .research h1 { font-size: clamp(17px, 4.9vw, 22px); margin-bottom: 7px; }
   .home .research-intro { line-height: 1.4; }
-  #skrail .sk-home.sk-far .rail-bar { top: 84px; bottom: auto; padding-bottom: 0; }
+  #skrail .sk-home.sk-far .rail-bar { top: 93px; bottom: auto; padding-bottom: 0; }
+}
+
+/* Keep the side tabs off the wheelset controls when zoomed in. */
+.demo-tabs { display: none; }
+@media screen {
+  .sk-far + .demo-tabs {
+    display: grid;
+    gap: 8px;
+    position: absolute;
+    top: 18%;
+    right: 0;
+    z-index: 2;
+    font: 600 clamp(14px, 1.1vw, 16px)/1.25 var(--sans);
+  }
+  .demo-tabs > span {
+    text-align: center;
+    font-size: .91em;
+    text-shadow: 0 0 6px var(--paper), 0 0 12px var(--paper);
+  }
+  .demo-tabs a {
+    display: flex;
+    gap: .65em;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    background: #fdfcf8f5;
+    border-radius: 7px 0 0 7px;
+    box-shadow: 0 1px 2px #19393819, 0 4px 14px #19393813;
+  }
+  .demo-tabs img { width: 4em; height: auto; }
+  .demo-tabs small { display: block; margin-top: 2px; font-size: .83em; font-weight: 400; color: var(--muted); }
+  .demo-tabs a:is(:hover,:focus-visible) {
+    color: var(--accent);
+    text-decoration: none;
+    background: var(--paper);
+  }
+  .demo-tabs a:focus-visible { outline-offset: -2px; }
+}
+@media screen and (min-width: 681px) {
+  /* Leave a little paper beyond the edge so only the selected tab slides out. */
+  .demo-tabs a {
+    padding: .7em calc(1.25em + 12px) .7em .7em;
+    margin-right: -12px;
+    white-space: nowrap;
+  }
+  .demo-tabs a:is(:hover,:focus-visible) { transform: translateX(-12px); }
+}
+@media screen and (min-width: 681px) and (prefers-reduced-motion: no-preference) {
+  .demo-tabs a { transition: transform .2s ease, color .2s, background .2s; }
+}
+@media screen and (max-width: 940px) {
+  .demo-tabs img { width: 3.3em; }
+  .sk-far + .demo-tabs { top: 15%; }
+}
+@media screen and (max-width: 800px) {
+  .demo-tabs small { display: none; }
+}
+@media screen and (max-width: 680px) {
+  .sk-far + .demo-tabs {
+    top: 93px;
+    left: var(--gutter);
+    right: calc(var(--gutter) + 42px);
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 380px;
+    gap: clamp(4px, 1.8vw, 10px);
+    font-size: clamp(12px, 3.3vw, 14px);
+  }
+  .demo-tabs > span { display: none; }
+  .demo-tabs a {
+    gap: .36em;
+    justify-content: center;
+    border-radius: 6px;
+  }
+  .demo-tabs img { width: clamp(27px, 9vw, 44px); }
 }
 
 /* All measurements used by the two canvases are relative to this stage. */
