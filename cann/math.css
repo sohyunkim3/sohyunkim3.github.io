@@ -9,7 +9,7 @@ body.field-demo:not(.home) {background:var(--rail-paper);}
 .experiment button,#details button {background:none; border:0; padding:0; font:inherit; touch-action:manipulation;}
 .experiment button:hover,#details button:hover {color:var(--accent);}
 .experiment h2,#details h2 {font-size:clamp(16px,1.4vw,21px);font-weight:600;line-height:1.3;letter-spacing:-.025em;}
-.lead,.switches,.heading,.surface-caption,#view,.math figcaption,.tracking figcaption,.legend,.key,.transport,.transport>button,.axes {display:flex; align-items:center;justify-content:space-between;}
+.lead,.switches,.heading,.surface-caption,#view,.math figcaption,.tracking figcaption,.legend,.key,.transport,.axes {display:flex; align-items:center;justify-content:space-between;}
 .lead h1 {font-size:clamp(22px,2.05vw,31px);line-height:1.24;letter-spacing:-.038em;}
 .switches { display: flex; gap: clamp(16px,2.2vw,40px); }
 .switches button {

@@ -14,48 +14,21 @@
     feedback:['Recurrent','#58772d'],
     cue:['Input',orange]
   };
-  const sim=Field.create(), limit=round(duration/dt);
-  // Cache a separate motion-only replay. It starts from the same field and
-  // never receives a position cue or a manual stimulus.
+  const sim=Field.createSession(),{history:hist,mode:run}=sim,{limit}=Field;
+  // This counterfactual always receives uninterrupted self-motion. Keep
+  // the same reference curve and scale when changing the live inputs.
   const reference=Field.create(), motionTrace=[reference.get().estimate];
-  const run={motion:true,input:true},hist=[],manual=[];
-  const bounds={true:Field.positionBounds(true),false:Field.positionBounds(false)};
-  const expanded=new Set();
+  const bounds=Field.positionBounds(true);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const play=$('#play'),clock=$('#clock'),details=$('#details'),surface=$('#surface');
   const chapters=all('[data-jump]'), terms=all('[data-term]'), axes=all('[data-axis]');
   let axis=axes.find(b=>b.getAttribute('aria-pressed')==='true').dataset.axis;
-  let frame=0,term='change',flat=false,playing=!reduced,resume=false;
+  let term='change',flat=false,playing=!reduced,resume=false;
   let scene,cut,plot,speeds,view,cursor=null,held=null,stopAt=null;
   let raf=0,last=0,lag=0,visible=true;
-  function save(s){
-    if(run.motion&&run.input&&motionTrace.length<=frame){
-      motionTrace.push(reference.advance({input:false}).estimate);
-    }
-    // A drag can take either coordinate beyond the scripted paths. Expand
-    // that coordinate once, then keep it stable through seeks and replays.
-    for(const key of ['x','y']){
-      const [lo,hi]=bounds[run.motion][key];
-      const outside=p=>p[key]<lo||p[key]>hi;
-      if(outside(s.estimate)||(s.cue&&outside(s.cue)))expanded.add(key);
-    }
-    hist.push({estimate:s.estimate,cue:s.cue,truth:s.truth,trueSpeed:s.trueSpeed,motionSpeed:s.motionSpeed});
-  }
-  function stepOnce(){
-    frame++;
-    save(sim.advance({...run,manual:manual[frame]}));
-  }
-  // The simulator reuses its field arrays. Only the small position readouts
-  // are stored. Seeking backwards replays the recorded input sequence.
-  function rewind(){
-    if(!manual.length)expanded.clear();
-    frame=0;hist.length=0;save(sim.reset(run));
-  }
-  function seek(k,reset=false){
-    k=clamp(round(k),0,limit);
-    if(reset||k<frame)rewind();
-    while(frame<k)stepOnce();
-    render();
+  function restart(){
+    stopAt=held=cursor=null;
+    sim.restart();
   }
   function fit(c){
     const w=c.clientWidth,h=c.clientHeight,d=min(window.devicePixelRatio||1,2);
@@ -149,12 +122,17 @@
       if(v!==.5||h>=60)text(g,String(v),xStart-7,Y(v),'right');
     }
     const actual=hist.map((p,i)=>[X(i*dt),Y(p.trueSpeed)]);
-    if(run.motion){
-      const sensed=hist.map((p,i)=>[X(i*dt),Y(p.motionSpeed)]);
-      fillGap(g,sensed,actual,drift+'35');
-      line(g,sensed,drift,2);
-      point(g,...sensed.at(-1),3.7,drift);
+    // Break the line and the shading at each missing interval.
+    let sensed=[];
+    for(let i=0;i<=hist.length;i++){
+      if(hist[i]?.motionSpeed!=null)sensed.push([actual[i][0],Y(hist[i].motionSpeed)]);
+      else if(sensed.length){
+        fillGap(g,sensed,actual.slice(i-sensed.length,i),drift+'35');
+        line(g,sensed,drift,2);
+        sensed=[];
+      }
     }
+    if(run.motion)point(g,X(s.t),Y(s.motionSpeed),3.7,drift);
     line(g,actual,ink,1.6,[4,3]);
     point(g,...actual.at(-1),3.1,ink);
     $('#true-speed').textContent=fmt(s.trueSpeed);
@@ -162,8 +140,13 @@
   }
   function tracking(s){
     const {g,w,h}=plot,X=timeAxis(plot,s.t);
+    const {frame}=sim;
+    while(motionTrace.length<=frame)motionTrace.push(reference.advance({input:false}).estimate);
     const radius=((axis==='x'?nx:ny)-1)*step/2;
-    const [lo,hi]=expanded.has(axis)?[-radius,radius]:bounds[run.motion][axis];
+    const [low,high]=bounds[axis];
+    const outside=p=>p[axis]<low||p[axis]>high;
+    const expanded=hist.some(p=>outside(p.estimate)||(p.cue&&outside(p.cue)));
+    const [lo,hi]=expanded?[-radius,radius]:bounds[axis];
     const scale=(h-28)/(hi-lo);
     const Y=z=>5+(hi-z)*scale;
     const tick=[.5,1,2,2.5,5].find(v=>v*scale>=15)||5;
@@ -171,9 +154,7 @@
       text(g,String(a).replace('-','−'),xStart-7,Y(a),'right');
       line(g,[[xStart,Y(a)],[w-xEnd,Y(a)]],a===0?'#325c503b':'#2542391b');
     }
-    const compare=run.motion&&run.input;
-    $('#motion-key').hidden=!compare;
-    if(compare)$('#pred').textContent=fmt(motionTrace[frame][axis]);
+    $('#pred').textContent=fmt(motionTrace[frame][axis]);
     const path=read=>hist.map((p,i)=>[X(i*dt),Y(read(p,i)[axis])]);
     const actual=path(p=>p.truth),estimated=path(p=>p.estimate);
     fillGap(g,actual,estimated,teal+'28');
@@ -181,17 +162,26 @@
       line(g,points,color,width,dash);
       point(g,...points.at(-1),4,color);
     }
-    if(compare)trace(path((p,i)=>motionTrace[i]),drift,1.65,[8,4]);
+    trace(path((p,i)=>motionTrace[i]),drift,1.65,[8,4]);
     trace(actual,ink,1.7,[4,4]);
     trace(estimated,teal,2.25,[]);
     const stride=w<550?15:9;
-    for(let i=0;i<frame;i+=stride)if(hist[i].cue)point(g,X(i*dt),Y(hist[i].cue[axis]),2.1,orange);
+    for(let i=0;i<=frame;i+=stride)if(hist[i].cue)point(g,X(i*dt),Y(hist[i].cue[axis]),2.1,orange);
     if(s.cue)point(g,X(s.t),Y(s.cue[axis]),3.8,orange);
     $('#true').textContent=fmt(s.truth[axis]);$('#est').textContent=fmt(s.estimate[axis]);
     $('#measured').textContent=s.cue?fmt(s.cue[axis]):'—';
   }
   function render(){
-    const s=sim.get();
+    const s=sim.state,manual=held||sim.stimulus();
+    for(const key of ['motion','input']){
+      const button=$('#'+key);
+      if(button.getAttribute('aria-checked')!==String(run[key])){
+        button.setAttribute('aria-checked',String(run[key]));
+      }
+    }
+    if(!run.input)cursor=held=stopAt=null;
+    surface.setAttribute('aria-disabled',String(!run.input));
+    surface.style.cursor=run.input?'crosshair':'default';
     Surface.draw(scene,view,s,hist,cursor,sliceRow(s),term);
     profile(s);speedPlot(s);tracking(s);
     clock.value=s.t;
@@ -199,8 +189,9 @@
     const phase=min(3,Math.floor(s.t/5));
     chapters.forEach((b,i)=>i===phase?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
     clock.setAttribute('aria-valuetext',s.t.toFixed(1)+' seconds');
-    $('#hint').textContent=manual[frame]||held?'Manual input · '+fmt((held||manual[frame]).x)+', '+fmt((held||manual[frame]).y)
-      :run.input?'Drag on the plane to move the input':'External input off';
+    $('#hint').textContent=!run.input?'External input off'
+      :manual?'Manual input · '+fmt(manual.x)+', '+fmt(manual.y)
+      :s.t<5?'Observations start at 5 s · Drag to add input':'Drag on the plane to move the input';
   }
   function resize(){
     scene=fit(surface);cut=fit($('#section'));plot=fit($('#history'));speeds=fit($('#speed'));
@@ -214,13 +205,12 @@
     last=now;
     let changed=false;
     while(lag>=dt) {
-      if(frame===limit){
+      if(sim.frame===limit){
         if(lag<.95)break;
-        manual.length=0;rewind();lag=0;changed=true;break;
+        restart();lag=0;changed=true;break;
       }
-      if(held)manual[frame+1]=held;
-      stepOnce();lag-=dt;changed=true;
-      if(stopAt!=null && frame>=stopAt && !held) {stopAt=null;playing=false;sync();break}
+      sim.advance(held);lag-=dt;changed=true;
+      if(stopAt!=null && sim.frame>=stopAt && !held) {stopAt=null;playing=false;sync();break}
     }
     if(changed)render();
     if(playing)raf=requestAnimationFrame(next);
@@ -232,7 +222,7 @@
     if(playing&&visible&&!document.hidden)raf=requestAnimationFrame(next);
   }
   function pauseAt(t){
-    stopAt=null;playing=false;sync();seek(t/dt);
+    stopAt=cursor=held=null;playing=false;sync();sim.seek(t/dt);render();
   }
   function choose(key){
     term=key;const [name,color]=modes[term];
@@ -244,18 +234,13 @@
   for(const button of axes)button.onclick=()=>{
     axis=button.dataset.axis;
     axes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.axis===axis)));
-    tracking(sim.get());
+    tracking(sim.state);
   };
-  chapters.forEach((b,i)=>b.onclick=()=>pauseAt(run.input?Number(b.dataset.jump):5*i));
+  chapters.forEach(b=>b.onclick=()=>pauseAt(Number(b.dataset.jump)));
   for(const key of ['motion','input']){
-    const b=$('#'+key);
-    b.onclick=()=>{
-      run[key]=!run[key];b.setAttribute('aria-checked',String(run[key]));
-      if(!run.input){manual.length=0;cursor=held=null;}
-      surface.setAttribute('aria-disabled',String(!run.input));
-      surface.style.cursor=run.input?'crosshair':'default';
-      chapters.forEach((c,i)=>c.textContent=run.input?['Prediction','Correction','Conflict','Recovery'][i]:i*5+' s');
-      seek(frame,true);
+    $('#'+key).onclick=()=>{
+      sim.toggle(key);
+      render();
     };
   }
   $('#view').onclick=()=>{
@@ -263,10 +248,10 @@
     $('#view span').textContent=flat?'Surface view':'Top view';cursor=null;resize();
   };
   play.onclick=()=>{
-    stopAt=null;if(!playing&&frame===limit){manual.length=0;seek(0)}
+    stopAt=null;if(!playing&&sim.frame===limit){restart();render()}
     playing=!playing;sync();
   };
-  $('#restart').onclick=()=>{stopAt=null;manual.length=0;seek(0,true);playing=true;sync()};
+  $('#restart').onclick=()=>{restart();render();playing=true;sync()};
   clock.oninput=()=>pauseAt(clock.valueAsNumber);
   clock.onpointerdown=()=>{playing=false;sync()};
   for(const canvas of all('#history,#speed')){
@@ -284,17 +269,15 @@
     return {x:clamp(x,-4.6,4.6),y:clamp(y,-2.82,2.82)};
   }
   function pulse(p){
-    if(frame===limit){manual.length=0;rewind()}
-    manual.length=frame+1;
-    const end=min(limit,frame+round(1.85/dt));
-    for(let i=frame+1;i<=end;i++)manual[i]=p;
+    if(sim.frame===limit)restart();
+    const end=sim.pulse(p,round(1.85/dt));
     if(!playing||stopAt!=null)stopAt=end;
     playing=true;sync();render();
   }
   surface.onpointerdown=e=>{
     if(!run.input||e.button!==0)return;
     const p=locationOnPlane(e,false);if(!p)return;
-    surface.setPointerCapture(e.pointerId);cursor=held=p;pulse(p);
+    surface.setPointerCapture(e.pointerId);pulse(p);cursor=held=p;
   };
   surface.onpointermove=e=>{
     if(!run.input)return;
@@ -305,13 +288,13 @@
   surface.onlostpointercapture=()=>{
     if(!held)return;
     const p=held;cursor=held=null;
-    if(frame!==limit)pulse(p);
+    if(sim.frame!==limit)pulse(p);
   };
   surface.onpointerleave=()=>{if(!held){cursor=null;if(!playing)render()}};
   surface.onkeydown=e=>{
     if(!run.input)return;
     const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
-    const {x,y}=cursor||sim.get().estimate;
+    const {x,y}=cursor||sim.state.estimate;
     if(d){cursor={x:clamp(x+.25*d[0],-4.6,4.6),y:clamp(y+.25*d[1],-2.82,2.82)};render()}
     else if(e.key==='Enter'||e.key===' ')pulse({x,y});
     else return;
@@ -322,7 +305,7 @@
   details.onclose=()=>{playing=resume;sync()};
   details.onclick=e=>{if(e.target===details&&!details.matches(':hover'))details.close()};
   document.addEventListener('visibilitychange',sync);
-  rewind();choose('change');resize();
+  choose('change');resize();
   if(reduced)pauseAt(12.5);
   const ro=new ResizeObserver(resize);
   for(const el of all('.stage,.canvas-wrap'))ro.observe(el);

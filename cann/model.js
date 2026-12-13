@@ -43,13 +43,17 @@ const Field = (() => {
   // when hidden so toggling them never changes the scale of the comparison.
   function positionBounds(motion) {
     const path=truthAt(0),lo={...path},hi={...path};
+    // Losing observations after a successful correction can produce more
+    // lateral drift than having no observations from the start.
+    const corrected=truthAt(10);
     for(let i=1;i<=Math.round(duration/dt);i++){
       const t=i*dt,v=velocityAt(t-dt/2,motion);
       path.x+=dt*v.vx;path.y+=dt*v.vy;
       const truth=truthAt(t),cue=observe(t,truth)||truth;
       for(const key of ['x','y']){
-        lo[key]=min(lo[key],path[key],truth[key],cue[key]);
-        hi[key]=max(hi[key],path[key],truth[key],cue[key]);
+        if(t>10)corrected[key]+=dt*(key==='x'?v.vx:v.vy);
+        lo[key]=min(lo[key],path[key],truth[key],cue[key],corrected[key]);
+        hi[key]=max(hi[key],path[key],truth[key],cue[key],corrected[key]);
       }
     }
     function padded(key){
@@ -110,7 +114,6 @@ const Field = (() => {
         for(let i=0;i<nx;i++) {
           const a=row+i, b=j*nx+i;
           state.u[b]=u[a];
-          state.drive[b]=drive[a];
           state.recurrent[b]=feedback[a];
           const rate=squares[a];
           total+=rate;
@@ -139,24 +142,36 @@ const Field = (() => {
       const truth=truthAt(0);
       Object.assign(state,{t:0,truth,cue:null},velocityAt(0,motion));
       gaussian(u,truth.x,truth.y,width,1);
-      drive.fill(0);
+      state.drive.fill(0);
       return publish();
     }
-    function advance({motion=true,input=true,manual=null}={}) {
-      if(tick>=duration/dt) return state;
-      const t=++tick*dt, truth=truthAt(t);
+    // Refresh the displayed forcing terms even when paused. This never
+    // advances the clock or changes U, recurrent activity or its readout.
+    function setInputs({motion=true,input=true,manual=null}={}) {
+      const {t,truth}=state;
       const cue=!input ? null : manual ? {x:manual.x,y:manual.y,value:inputAmplitude} : observe(t,truth);
       if(cue) gaussian(drive,cue.x,cue.y,width,cue.value);
       else drive.fill(0);
+      for(let j=0;j<ny;j++){
+        const row=(j+pad)*cols+pad;
+        state.drive.set(drive.subarray(row,row+nx),j*nx);
+      }
       // A user-placed peak can start right at an edge. Taper outward
       // advection over the last two cells; leave inward motion unchanged.
       // Compare both speeds at the integration midpoint. The boundary taper
       // is only a numerical constraint, independent of the measured speed.
-      const v=velocityAt(t-.5*dt,motion);
+      const v=velocityAt(max(0,t-.5*dt),motion);
       const taper=(value,pos,size)=>
         value*min(1,max(0,((size-1)*step/2-Math.sign(value)*pos)/(2*step)));
       const vx=taper(v.vx,state.estimate.x,nx), vy=taper(v.vy,state.estimate.y,ny);
-      Object.assign(state,{t,truth,cue,vx,vy,trueSpeed:v.trueSpeed,motionSpeed:v.motionSpeed});
+      Object.assign(state,{cue,vx,vy,trueSpeed:v.trueSpeed,motionSpeed:v.motionSpeed});
+    }
+    function advance(inputs) {
+      if(tick>=duration/dt) return state;
+      state.t=++tick*dt;
+      state.truth=truthAt(state.t);
+      setInputs(inputs);
+      const {vx,vy}=state;
       // Advect the previous field first. This keeps the current position
       // observation at z(t) rather than translating it by the biased velocity.
       const dx=-vx*dt/step, dy=-vy*dt/step;
@@ -173,8 +188,79 @@ const Field = (() => {
       return publish();
     }
     reset();
-    return {get:()=>state,reset,advance};
+    return {get:()=>state,reset,advance,setInputs};
   }
-  return {nx,ny,step,dt,duration,tau,create,positionBounds};
+
+  // An event at k controls the transition k -> k+1. Keep separate tracks
+  // so editing one switch after a seek preserves the other switch's events.
+  const limit=Math.round(duration/dt);
+  function createSession(){
+    const model=create(), state=model.get(), history=[], manual=[];
+    const mode={motion:true,input:true};
+    const events={motion:[true],input:[true]};
+    let frame=0;
+    function save(){
+      const {estimate,cue,truth,trueSpeed,motionSpeed}=state;
+      history[frame]={estimate,cue,truth,trueSpeed,motionSpeed};
+    }
+    function stimulus(){
+      return mode.input && events.input[frame]===undefined ? manual[frame] : null;
+    }
+    function preview(){
+      model.setInputs({...mode,manual:stimulus()});
+      if(frame===0)save();
+    }
+    function toggle(key){
+      const track=events[key];
+      track.length=frame+1;
+      track[frame]=mode[key]=!mode[key];
+      if(key==='input'&&!mode.input)manual.length=min(manual.length,frame+1);
+      preview();
+    }
+    function pulse(p,count){
+      if(!mode.input)return frame;
+      const nextOff=events.input.indexOf(false,frame+1);
+      const end=min(nextOff<0?limit:nextOff,frame+count);
+      manual.length=end+1;
+      manual.fill(p,frame+1);
+      return end;
+    }
+    function advance(held){
+      if(frame===limit)return;
+      frame++;
+      if(held&&mode.input)manual[frame]=held;
+      model.advance({...mode,manual:manual[frame]});
+      save();
+      if(events.motion[frame]!==undefined||events.input[frame]!==undefined){
+        mode.motion=events.motion[frame]??mode.motion;
+        mode.input=events.input[frame]??mode.input;
+        preview();
+      }
+    }
+    function rewind(){
+      frame=0;
+      history.length=0;
+      mode.motion=events.motion[0];
+      mode.input=events.input[0];
+      model.reset(mode);
+      save();
+    }
+    function seek(k){
+      k=max(0,min(limit,Math.round(k)));
+      if(k<frame)rewind();
+      while(frame<k)advance();
+    }
+    function restart(){
+      for(const key of ['motion','input']){
+        events[key].length=1;
+        events[key][0]=mode[key];
+      }
+      manual.length=0;
+      rewind();
+    }
+    save();
+    return {state,mode,history,get frame(){return frame},stimulus,toggle,pulse,advance,seek,restart};
+  }
+  return {nx,ny,step,dt,duration,limit,tau,create,createSession,positionBounds};
 })();
 if(typeof module!=='undefined') module.exports=Field;

@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="styles.css?v=footer-1">
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="study.css?v=cann-1">
-  <link rel="stylesheet" href="cann/math.css?v=field-1">
-  <script src="cann/model.js?v=field-1" defer></script>
+  <link rel="stylesheet" href="cann/math.css?v=field-2">
+  <script src="cann/model.js?v=field-2" defer></script>
   <script src="cann/surface.js?v=field-1" defer></script>
-  <script src="cann/demo.js?v=field-1" defer></script>
+  <script src="cann/demo.js?v=field-2" defer></script>
   <script src="script.js?v=figures-1" defer></script>
 </head>
 <body class="cann field-demo">
@@ -78,7 +78,7 @@
               <span class="key state">True <b id="true-speed"></b></span>
               <span class="key motion-speed">Self-motion <b id="motion-speed"></b></span>
             </figcaption>
-            <div class="canvas-wrap"><canvas id="speed" role="img" aria-label="True and self-motion speeds in grid units per second. The shaded gap shows excess speed. Drag to seek."></canvas></div>
+            <div class="canvas-wrap"><canvas id="speed" role="img" aria-label="True and self-motion speeds in grid units per second. Shading shows excess speed. The purple line stops while self-motion is off. Drag to seek."></canvas></div>
           </figure>
         </section>
       </div>
@@ -113,7 +113,7 @@
             <span class="key estimate">U² estimate <b id="est"></b></span>
           </span>
         </figcaption>
-        <div class="canvas-wrap"><canvas id="history" aria-label="True state, position observations and the U squared centroid over time. When both inputs are on, the dashed purple trace shows motion alone. Drag to seek."></canvas></div>
+        <div class="canvas-wrap"><canvas id="history" aria-label="True state, position observations and the U squared centroid over time. The dashed purple line shows uninterrupted self-motion alone for comparison. Drag to seek."></canvas></div>
       </figure>
       <noscript>Enable JavaScript to run the simulation.</noscript>
       <div class="replay-footer">
@@ -125,7 +125,8 @@
       <div class="heading"><h2 id="model-title">Field model</h2><button id="close">Close</button></div>
       <h3>Moving the activity</h3>
       <p>Self-motion shifts activity across the grid. From 0 to 5 seconds, the velocity signal overstates the speed and the estimate drifts. Position observations begin at 5 seconds. From 10 to 15 seconds, the speed is overestimated again while the observations keep their usual noise level.</p>
-      <p>The purple part of the velocity arrow shows the excess speed relative to the true speed. The shaded gap in the speed plot tracks this difference in grid units per second. The dashed purple line in the position plot shows the estimate from self-motion alone. Switching either input replays the simulation up to the current time.</p>
+      <p>The purple part of the velocity arrow and the shading in the speed plot show the excess speed. The dashed purple line in the position plot shows what the estimate would be with uninterrupted self-motion alone.</p>
+      <p>Switches take effect on the next step. Drag the timeline to replay your changes. Restart begins a fresh run with the current switch settings.</p>
       <h3>Updating the field</h3>
       <math display="block" aria-label="Tau times the material derivative of U equals negative U plus R plus external input">
         <mi>τ</mi><mo>(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>U</mi><mo>+</mo><mi mathvariant="bold">v</mi><mo>·</mo><mo>∇</mo><mi>U</mi><mo>)</mo>
