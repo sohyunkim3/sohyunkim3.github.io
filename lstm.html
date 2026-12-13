@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="styles.css?v=footer-1">
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="study.css?v=lstm-1">
-  <link rel="stylesheet" href="lstm/layout.css?v=replay-1">
+  <link rel="stylesheet" href="lstm/layout.css?v=signals-2">
   <script src="lstm/network.js" defer></script>
   <script src="lstm/drive.js" defer></script>
   <script src="lstm/car.js" defer></script>
   <script src="lstm/track.js?v=replay-1" defer></script>
-  <script src="lstm/demo.js?v=replay-1" defer></script>
+  <script src="lstm/demo.js?v=signals-2" defer></script>
   <script src="script.js?v=figures-1" defer></script>
 </head>
 <body class="lstm">
@@ -51,9 +51,9 @@
             <div class="inset-title"><h2>LSTM input</h2><span>14 samples · 10 Hz</span></div>
             <div class="channels" id="channels" role="img" aria-label="Recent x and y histories for sensor position, filter position and filter velocity. The dots mark the latest sample.">
               <span></span><i>x</i><i>y</i>
-              <span class="measured">Measured</span><svg data-col="0"></svg><svg data-col="1"></svg>
-              <span>KF position</span><svg data-col="2"></svg><svg data-col="4"></svg>
-              <span>KF velocity</span><svg data-col="3"></svg><svg data-col="5"></svg>
+              <span class="measured">Measured</span><span data-col="0"></span><span data-col="1"></span>
+              <span>KF position</span><span data-col="2"></span><span data-col="4"></span>
+              <span>KF velocity</span><span data-col="3"></span><span data-col="5"></span>
             </div>
           </section>
           <section class="inset">

@@ -12,9 +12,10 @@
   expanded.removeAttribute('id');
   $('.channel-slot').replaceWith(expanded);
   // Pair x and y by source. Positions on the same axis share a scale.
-  const signals = [...document.querySelectorAll('.channels svg')].map(svg=>{
-    svg.innerHTML='<line/><path/><circle r="2.8"/>';
-    return {svg, inDialog:details.contains(svg), col:Number(svg.dataset.col), baseline:svg.querySelector('line'),
+  const signals = [...document.querySelectorAll('.channels [data-col]')].map(cell=>{
+    cell.innerHTML='<svg aria-hidden="true"><line/><path/><circle/></svg>';
+    const svg=cell.firstElementChild;
+    return {cell, svg, inDialog:details.contains(cell), col:Number(cell.dataset.col), baseline:svg.querySelector('line'),
       trace:svg.querySelector('path'), dot:svg.querySelector('circle')};
   });
   const fields=[...document.querySelectorAll('.sample td')];
@@ -29,7 +30,7 @@
     const y=extent([...columns[1],...columns[4]],10);
     const scales=[x,y,x,extent(columns[3],5),y,extent(columns[5],5)];
     for (const {col,w,h,trace,dot,inDialog} of signals) {
-      if(inDialog && !details.open)continue;
+      if((inDialog && !details.open) || !(w>5 && h>7))continue;
       const {mid,span}=scales[col];
       const points=columns[col].map((n,i)=>[
         1+(w-5)*i/(rows.length-1), h/2-(n-mid)*(h-7)/span
@@ -153,8 +154,10 @@
   function layoutDiagram() {
     for(const signal of signals) {
       if(signal.inDialog && !details.open)continue;
-      const {width:w,height:h}=signal.svg.getBoundingClientRect();
+      const {width:w,height:h}=signal.cell.getBoundingClientRect();
       signal.w=w;signal.h=h;
+      signal.svg.setAttribute('width',w);
+      signal.svg.setAttribute('height',h);
       signal.dot.setAttribute('r',w<60?1.8:2.6);
       signal.baseline.setAttribute('x2',w);
       signal.baseline.setAttribute('y1',h/2);
@@ -245,7 +248,7 @@
   layoutDiagram();
   resizeScene();
   const diagramResize=new ResizeObserver(layoutDiagram);
-  for(const node of document.querySelectorAll('.routing,.sequence,.split,.channels svg'))diagramResize.observe(node);
+  for(const node of document.querySelectorAll('.routing,.sequence,.split,.channels [data-col]'))diagramResize.observe(node);
   const sceneResize=new ResizeObserver(resizeScene);
   for(const node of document.querySelectorAll('.scene,.plot,.insets,.track-bar'))sceneResize.observe(node);
   new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;sync();}).observe($('.test'));
